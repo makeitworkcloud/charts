@@ -7,7 +7,18 @@ metadata:
     argocd.argoproj.io/sync-options: ServerSideApply=true
 data:
   opencode.json: |-
+{{- if .Values.ergo.enabled }}
+{{- $config := .Files.Get "files/opencode.json" | mustFromJson }}
+{{- $model := dict "name" "Ergo 1.0 (US)" "limit" (dict "context" 1048568 "output" 8192) }}
+{{- $provider := dict "name" "Amazon Bedrock (Ergo)" "package" "@opencode/ai/providers/amazon-bedrock" "settings" (dict "auth" "sigv4" "region" "us-west-2") "models" (dict "us.amazon.ergo-1.0" $model) }}
+{{- $providers := get $config "providers" | default (dict) }}
+{{- $_ := set $providers "bedrock-ergo" $provider }}
+{{- $_ := set $config "providers" $providers }}
+{{- $_ := set $config "enabled_providers" (append (get $config "enabled_providers") "bedrock-ergo") }}
+{{ $config | mustToPrettyJson | indent 4 }}
+{{- else }}
 {{ .Files.Get "files/opencode.json" | indent 4 }}
+{{- end }}
   AGENTS.md: |-
 {{ .Files.Get "files/AGENTS.md" | indent 4 }}
 {{- range $path, $_ := .Files.Glob "files/agents/*.md" }}

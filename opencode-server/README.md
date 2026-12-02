@@ -388,6 +388,12 @@ After a separately authorized rollout, verify provider authentication and
 inference, permission rules, and MCP connectivity in a fresh session. Static
 chart CI proves none of these.
 
+## Optional Amazon Ergo provider
+
+Set `ergo.enabled=true` in the production Helm values only after the cluster-managed `opencode-ergo` Secret exists in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The chart defaults off, does not create a Secret, and does not change the default model or memory pilot. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
+
+Selecting Ergo sends prompts, session context, and any tool results to Amazon Bedrock. Enable it only after the owner approves the applicable license and permitted data classes. Use synthetic, non-sensitive inputs and tool results when verifying catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
+
 ## Memory pilot (opt-in)
 
 `memoryPilot.enabled=true` switches a release from the production rendering to
@@ -473,12 +479,13 @@ is deferred.
 4. Treat that pull request as a separate desired-state change gated by `kustomize-cluster` required checks. Its creation does not deploy or sync Argo CD.
 5. After the GitOps pin merge, verify the `gitops-workloads` root, `opencode` child Application, Deployment rollout, pods, events, and representative OpenCode behavior.
 
-### 0.5.10 consumer coordination gate
+### 0.5.11 consumer coordination gate
 
-The consumer currently asserts chart/API pair (`0.5.9`, `2`). After
-publication, update that exact assertion in the generated `0.5.10` pin PR
-and retain API selector `2`. Do not merge an assertion-only PR or bypass
-required checks.
+The consumer currently asserts chart/API pair (`0.5.10`, `2`). After
+publication, update that exact assertion in the generated `0.5.11` pin PR,
+retain API selector `2`, and leave Ergo disabled. Do not merge an
+assertion-only PR or bypass required checks. Enablement is a separate GitOps
+change.
 
 ### Historical 0.5.8 consumer coordination gate
 

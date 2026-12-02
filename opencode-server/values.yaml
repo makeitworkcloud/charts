@@ -15,6 +15,9 @@ secrets:
   serverAuth: opencode-server-auth
   zai: opencode-zai
 
+ergo:
+  enabled: false
+
 # Isolated memory pilot mode locked to the reviewed contract names validated
 # in templates/pilot-deployment.yaml. See docs/memory-pilot.md.
 memoryPilot:
