@@ -7,7 +7,11 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
     ignore-check.kube-linter.io/unset-cpu-requirements: "single-node policy"
     ignore-check.kube-linter.io/unset-memory-requirements: "single-node policy"
+{{- if .Values.ergo.enabled }}
+    secret.reloader.stakater.com/reload: {{ printf "%s,opencode-ergo" .Values.secrets.openaiAuth | quote }}
+{{- else }}
     secret.reloader.stakater.com/reload: {{ .Values.secrets.openaiAuth | quote }}
+{{- end }}
 spec:
   replicas: 1
   strategy:
@@ -102,6 +106,16 @@ spec:
           env:
             - name: HOME
               value: /home/opencode
+{{- if .Values.ergo.enabled }}
+            - name: AWS_REGION
+              value: us-west-2
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef: {name: opencode-ergo, key: AWS_ACCESS_KEY_ID}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: opencode-ergo, key: AWS_SECRET_ACCESS_KEY}
+{{- end }}
             - name: KIMI_API_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.secrets.kimi }}, key: KIMI_API_KEY}

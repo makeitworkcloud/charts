@@ -382,6 +382,12 @@ above and are not merge gates:
   Sessions created by v2 after cutover require a separate recovery decision
   if rollback is needed.
 
+## Optional Amazon Ergo provider
+
+Set `ergo.enabled=true` in the production Helm values only after the cluster-managed `opencode-ergo` Secret exists in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The chart defaults off, does not create a Secret, and does not change the default model or memory pilot. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
+
+Verify catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
+
 ### Post-rollout verification
 
 After a separately authorized rollout, verify provider authentication and

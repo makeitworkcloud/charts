@@ -1128,6 +1128,40 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(kimi, {"name": "opencode-kimi", "key": "KIMI_API_KEY"})
 
 
+class ErgoRendering(unittest.TestCase):
+    def test_opt_in_adds_only_ergo_and_scopes_secret_refs(self):
+        disabled = render_docs([])
+        enabled = render_docs(["--set", "ergo.enabled=true"])
+        baseline = json.loads(by_kind(disabled, "ConfigMap")["data"]["opencode.json"])
+        config = json.loads(by_kind(enabled, "ConfigMap")["data"]["opencode.json"])
+        self.assertEqual(config.pop("enabled_providers"), baseline.pop("enabled_providers") + ["bedrock-ergo"])
+        providers = config.pop("providers")
+        self.assertEqual(set(providers), {"bedrock-ergo"})
+        provider = providers["bedrock-ergo"]
+        self.assertEqual(provider["package"], "@opencode/ai/providers/amazon-bedrock")
+        self.assertEqual(provider["settings"], {"auth": "sigv4", "region": "us-west-2"})
+        self.assertEqual(set(provider["models"]), {"us.amazon.ergo-1.0"})
+        self.assertEqual(config, baseline)
+
+        off = by_kind(disabled, "Deployment")
+        on = by_kind(enabled, "Deployment")
+        old_pod = off["spec"]["template"]["spec"]
+        pod = on["spec"]["template"]["spec"]
+        self.assertEqual(pod["initContainers"], old_pod["initContainers"])
+        old_env = container(old_pod, "opencode")["env"]
+        env = {e["name"]: e for e in container(pod, "opencode")["env"]}
+        self.assertEqual(env.pop("AWS_REGION"), {"name": "AWS_REGION", "value": "us-west-2"})
+        for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+            self.assertEqual(env.pop(key), {
+                "name": key,
+                "valueFrom": {"secretKeyRef": {"name": "opencode-ergo", "key": key}},
+            })
+        self.assertEqual(list(env.values()), old_env)
+        self.assertFalse(any(e["name"].startswith("AWS_") for e in old_env))
+        self.assertEqual(on["metadata"]["annotations"]["secret.reloader.stakater.com/reload"],
+                         off["metadata"]["annotations"]["secret.reloader.stakater.com/reload"] + ",opencode-ergo")
+
+
 class PilotRendering(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
