@@ -17,6 +17,8 @@ The chart copies these immutable package inputs into `/home/opencode/.config/ope
 - `files/agents/*.md` — owner-specific primary agents, the generic `terra` execution subagent, model-backed subagents for delegated passes, and specialized read-only SDLC subagents (adversarial code review, cloud architecture design review, DevOps integration and delivery review, QA coverage and documentation adequacy, release readiness, infrastructure security, documentation drafting)
 - `files/skills/*/SKILL.md` — specialized operational workflows
 
+The [factory PR reviewer](files/agents/factory-pr-reviewer.md) is a read-only, post-PR design reviewer. Submitters and reviewers use the same [factory design goals](files/skills/factory-design-goals/SKILL.md). The chart packages both files; it does not trigger reviews, report a required check, or grant merge authority.
+
 A change to any packaged file is chart content and requires a new `Chart.yaml` version. See [Agent instruction architecture](docs/agent-instruction-architecture.md) for the primary-agent, subagent, and shared-instruction design. Chart 0.5.4 aligns the global model and all existing Sol agents on GPT-6.1 Sol, adds explicit agent reasoning variants, and corrects stale cloud-reviewer terminology. Chart 0.5.5 upgrades three Kimi model headers to K3.1 Pro while retaining the reduced-quota `kimi-256k` agent. Image/appVersion 2.0.22 and API version 2 remain unchanged; the consuming GitOps pin and its exact chart/API assertion must be updated separately after publication.
 
 Chart 0.5.10 updates the global fallback, ten primaries, and five Sol-backed
