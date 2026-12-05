@@ -87,7 +87,7 @@ test-opencode-server-agents:
 		case "$$agent" in luna) variant=low ;; *) variant=medium ;; esac; \
 		grep -Fqx "variant: $$variant" <<< "$$luna_frontmatter"; \
 	done; \
-	grep -Fqx 'version: 0.5.13' opencode-server/Chart.yaml; \
+	grep -Fqx 'version: 0.5.14' opencode-server/Chart.yaml; \
 	grep -Fqx '  "model": "openai/gpt-6.2-sol",' opencode-server/files/opencode.json; \
 	grep -Fqx '  "default_agent": "default",' opencode-server/files/opencode.json; \
 	! grep -Fq 'twilio-docs' opencode-server/files/opencode.json; \
@@ -97,7 +97,7 @@ test-opencode-server-agents:
 	primary_agents='default makeitwork xnoto career teacher grillmaster homerepair homesteader lawnmowerman mechanic'; \
 	repository_workers='kimi kimi-256k'; \
 	all_agents="$$(find opencode-server/files/agents -maxdepth 1 -type f -name '*.md' -printf '%f\n' | sed 's/\.md$$//' | sort)"; \
-	expected_agents="$$(printf '%s\n' adversarial-code-reviewer career cloud-architecture-reviewer default devops-engineer docs-writer ergo glm glm-flash grillmaster homerepair homesteader infra-security-reviewer kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer teacher terra xnoto | sort)"; \
+	expected_agents="$$(printf '%s\n' adversarial-code-reviewer career cloud-architecture-reviewer default devops-engineer docs-writer ergo factory-pr-reviewer glm glm-flash grillmaster homerepair homesteader infra-security-reviewer kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer teacher terra xnoto | sort)"; \
 	test "$$all_agents" = "$$expected_agents"; \
 	for agent in $$all_agents; do \
 		source="opencode-server/files/agents/$$agent.md"; \
@@ -286,7 +286,7 @@ test-opencode-server-agents:
 	archive_dir="$$(mktemp -d)"; \
 	trap 'rm -rf "$$archive_dir"' EXIT; \
 	helm package opencode-server --destination "$$archive_dir" > /dev/null; \
-	archive="$$(find "$$archive_dir" -maxdepth 1 -type f -name 'opencode-server-0.5.13.tgz' -print -quit)"; \
+	archive="$$(find "$$archive_dir" -maxdepth 1 -type f -name 'opencode-server-*.tgz' -print -quit)"; \
 	test -n "$$archive"; \
 	archive_entries="$$(tar -tzf "$$archive")"; \
 	! grep -Fq 'twilio-docs-troubleshooting' <<< "$$archive_entries"; \
