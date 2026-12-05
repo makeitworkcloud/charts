@@ -479,13 +479,15 @@ is deferred.
 4. Treat that pull request as a separate desired-state change gated by `kustomize-cluster` required checks. Its creation does not deploy or sync Argo CD.
 5. After the GitOps pin merge, verify the `gitops-workloads` root, `opencode` child Application, Deployment rollout, pods, events, and representative OpenCode behavior.
 
-### 0.5.12 MiniMax model refresh and consumer coordination
+### 0.5.12 MiniMax and GLM model refresh and consumer coordination
 
 The `minimax` bulk-work subagent now pins `minimax-coding-plan/MiniMax-M4`.
 [M4 is included on every M Plan tier](https://platform.minimax.io/docs/token-plan/intro);
-the old M3 pin no longer resolves in OpenCode. No other agent, provider, or
-reasoning variant changes. CI checks the rendered agent against the expected
-model pin; verify inference and a bounded read-only tool call after rollout.
+the old M3 pin no longer resolves in OpenCode. The `glm` subagent moves to
+[GLM-5.4](https://docs.z.ai/devpack/latest-model) on the same Coding Plan and
+retains `high` effort. The separate `glm-flash` worker and isolated memory pilot
+retain their existing pins. CI checks the rendered agents against the expected
+model pins; verify inference and bounded read-only tool calls after rollout.
 
 After publication, update the exact chart/API assertion to (`0.5.12`, `2`) in
 the generated `kustomize-cluster` pin PR. Preserve current consumer values,
