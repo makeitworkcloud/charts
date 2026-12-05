@@ -1384,6 +1384,7 @@ class ImagePilotRendering(unittest.TestCase):
         self.assertIn({"name": "artifacts", "mountPath": "/artifacts"}, app["volumeMounts"])
         runtime = json.loads(config["data"]["opencode.json"])
         self.assertNotIn("mcp", runtime)
+        self.assertEqual(runtime["providers"]["openai-image-pilot-chat"]["models"]["gpt-5-mini"]["type"], "chat")
         self.assertEqual(set(runtime["enabled_providers"]), {"openai-image-pilot-chat", "openai-images-direct"})
         self.assertEqual(runtime["providers"]["openai-images-direct"]["package"], "@opencode/ai/providers/openai/images")
         self.assertEqual(
