@@ -398,6 +398,13 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)
         self._apply_approved_production_runtime_changes(baseline_chart)
+        for relative in (
+            "files/agents/factory-pr-reviewer.md",
+            "files/skills/factory-design-goals/SKILL.md",
+        ):
+            target = os.path.join(baseline_chart, relative)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(os.path.join(CHART_DIR, relative), target)
         return baseline_chart
 
     def _render_chart(self, chart_path):
