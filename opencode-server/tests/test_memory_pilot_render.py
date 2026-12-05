@@ -1362,7 +1362,7 @@ class ImagePilotRendering(unittest.TestCase):
         self.assertNotIn("initContainers", pod)
         app, = pod["containers"]
         self.assertEqual(app["image"], "ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a")
-        self.assertIn("127.0.0.1", app["args"])
+        self.assertEqual(app["args"], ["serve", "--hostname", "127.0.0.1", "--port", "4096"])
         self.assertEqual(
             {item["name"]: item["valueFrom"]["secretKeyRef"] for item in app["env"] if "valueFrom" in item},
             {
