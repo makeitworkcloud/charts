@@ -103,7 +103,7 @@ test-opencode-server-agents:
 		source="opencode-server/files/agents/$$agent.md"; \
 		test -s "$$source"; \
 		case " $$primary_agents " in *" $$agent "*) grep -Fqx 'mode: primary' "$$source" ;; *) grep -Fqx 'mode: subagent' "$$source" ;; esac; \
-		if [ "$agent" = ergo ]; then continue; fi; \
+		if [ "$$agent" = ergo ]; then continue; fi; \
 		grep -Fqx "  $$agent.md: |-" <<< "$$rendered"; \
 		grep -Fqx "              - key: $$agent.md" <<< "$$rendered"; \
 		grep -Fqx "                path: agents/$$agent.md" <<< "$$rendered"; \
