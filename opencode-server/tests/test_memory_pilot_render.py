@@ -660,6 +660,7 @@ class OpenAIModelVariantContract(unittest.TestCase):
         "terra.md": ("openai/gpt-6.1-terra", "medium"),
         "cloud-architecture-reviewer.md": ("openai/gpt-6.2-sol", "medium"),
         "devops-engineer.md": ("openai/gpt-6.2-sol", "medium"),
+        "factory-pr-reviewer.md": ("openai/gpt-6.2-sol", "medium"),
         "adversarial-code-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "infra-security-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "recruiter-resume-reviewer.md": ("openai/gpt-6.2-sol", "high"),
@@ -692,7 +693,6 @@ class OpenAIModelVariantContract(unittest.TestCase):
                     self.assert_header(text, self.EXPECTED[name])
                     self.assert_header(data[name] + "\n", self.EXPECTED[name])
         self.assertEqual(actual, set(self.EXPECTED))
-        self.assertEqual(len(actual), 18)
 
     def test_header_contract_rejects_missing_wrong_and_duplicate_selections(self):
         expected = ("openai/gpt-6.1-terra", "medium")
