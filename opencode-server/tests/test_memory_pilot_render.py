@@ -1092,6 +1092,8 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(data["AGENTS.md"], chart_file("files", "AGENTS.md"))
         for path in agent_paths:
             key = os.path.basename(path)
+            if key == "ergo.md":
+                continue  # The enabled-only agent is checked by ErgoRendering.
             expected_keys.add(key)
             self.assertEqual(data[key], chart_file("files", "agents", key), path)
         for path in skill_paths:
