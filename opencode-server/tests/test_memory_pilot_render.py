@@ -1337,6 +1337,75 @@ class PilotRendering(unittest.TestCase):
             self.assertNotIn(forbidden, self.rendered, forbidden)
 
 
+class ImagePilotRendering(unittest.TestCase):
+    args = ["--set", "imagePilot.enabled=true"]
+    target = ["--namespace", "opencode-image-pilot"]
+
+    def run_pilot(self, extra=(), release="opencode-image-pilot"):
+        return subprocess.run(
+            ["helm", "template", release, CHART, *self.args, *self.target, *extra],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_render_isolated_workload(self):
+        proc = self.run_pilot()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        docs = [doc for doc in yaml.safe_load_all(proc.stdout) if doc is not None]
+        self.assertCountEqual([doc["kind"] for doc in docs], ["Deployment", "ConfigMap"])
+        for doc in docs:
+            self.assertEqual(doc["metadata"]["namespace"], "opencode-image-pilot")
+        deployment = by_kind(docs, "Deployment")
+        self.assertEqual(deployment["metadata"]["name"], "opencode-image-pilot")
+        pod = deployment["spec"]["template"]["spec"]
+        self.assertFalse(pod["automountServiceAccountToken"])
+        self.assertNotIn("initContainers", pod)
+        app, = pod["containers"]
+        self.assertEqual(app["image"], "ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a")
+        self.assertIn("127.0.0.1", app["args"])
+        self.assertEqual(
+            {item["name"]: item["valueFrom"]["secretKeyRef"] for item in app["env"] if "valueFrom" in item},
+            {
+                "OPENCODE_SERVER_PASSWORD": {"name": "opencode-image-pilot-server-auth", "key": "password"},
+                "OPENAI_IMAGES_API_KEY": {"name": "opencode-image-pilot-openai", "key": "OPENAI_IMAGES_API_KEY"},
+            },
+        )
+        config = by_kind(docs, "ConfigMap")
+        self.assertEqual(
+            pod["volumes"],
+            [
+                {"name": "home", "emptyDir": {}},
+                {"name": "config", "configMap": {"name": config["metadata"]["name"]}},
+                {"name": "artifacts", "emptyDir": {}},
+                {"name": "tmp", "emptyDir": {}},
+            ],
+        )
+        self.assertEqual(volume(pod, "artifacts")["emptyDir"], {})
+        self.assertIn({"name": "artifacts", "mountPath": "/artifacts"}, app["volumeMounts"])
+        runtime = json.loads(config["data"]["opencode.json"])
+        self.assertNotIn("mcp", runtime)
+        self.assertEqual(set(runtime["enabled_providers"]), {"openai-image-pilot-chat", "openai-images-direct"})
+        self.assertEqual(runtime["providers"]["openai-images-direct"]["package"], "@opencode/ai/providers/openai/images")
+        self.assertEqual(
+            [rule for rule in runtime["permissions"] if rule["action"] == "generate_image"],
+            [
+                {"action": "generate_image", "resource": "*", "effect": "deny"},
+                {"action": "generate_image", "resource": "openai-images-direct/gpt-image-2.6-flare", "effect": "ask"},
+            ],
+        )
+
+    def test_rejects_wrong_release_wrong_namespace_and_mixed_modes(self):
+        cases = [
+            (self.run_pilot(release="opencode"), "requires release name and namespace"),
+            (self.run_pilot(["--namespace", "opencode"]), "requires release name and namespace"),
+            (self.run_pilot(["--set", "memoryPilot.enabled=true"]), "cannot be enabled together"),
+        ]
+        for proc, reason in cases:
+            with self.subTest(reason=reason):
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn(reason, proc.stderr)
+
+
 class UnsafePilotValues(unittest.TestCase):
     def assert_render_fails(self, extra, needle):
         proc = run_helm(extra)
