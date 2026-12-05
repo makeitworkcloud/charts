@@ -1,5 +1,5 @@
 ---
-name: Factory Design Goals
+name: factory-design-goals
 description: Apply the shared software design rubric before submitting or independently reviewing a Make IT Work Cloud pull request.
 ---
 
