@@ -359,8 +359,8 @@ scopes may run in parallel.
 
 [`files/agents/terra.md`](../files/agents/terra.md) defines `terra`, a
 full-capable, generic execution subagent. The `medium` variant is retained:
-Helm renders `bedrock-ergo/us.amazon.ergo-1.0` when `ergo.enabled=true` and
-otherwise preserves the source model `openai/gpt-6.1-terra`. A primary may
+Helm renders `bedrock-ergo/us.amazon.ergo-1.0` by default. Explicitly setting
+`ergo.enabled=false` preserves the source model `openai/gpt-6.1-terra`. A primary may
 select it for bounded coding, debugging, or
 repository tasks when it needs execution capacity. It does not change the
 `default` primary-agent selection or delegate primary ownership; the assigning

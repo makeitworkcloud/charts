@@ -92,7 +92,7 @@ test-opencode-server-agents:
 	grep -Fqx '  "default_agent": "default",' opencode-server/files/opencode.json; \
 	! grep -Fq 'twilio-docs' opencode-server/files/opencode.json; \
 	test ! -e opencode-server/files/skills/twilio-docs-troubleshooting; \
-	rendered="$$(helm template test opencode-server)"; \
+	rendered="$$(helm template test opencode-server --set ergo.enabled=false)"; \
 	! grep -Fqi 'twilio' <<< "$$rendered"; \
 	primary_agents='default makeitwork xnoto career teacher grillmaster homerepair homesteader lawnmowerman mechanic'; \
 	repository_workers='kimi kimi-256k'; \

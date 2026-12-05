@@ -388,11 +388,11 @@ After a separately authorized rollout, verify provider authentication and
 inference, permission rules, and MCP connectivity in a fresh session. Static
 chart CI proves none of these.
 
-## Optional Amazon Ergo provider
+## Amazon Ergo provider
 
-Set `ergo.enabled=true` in the production Helm values only after the cluster-managed `opencode-ergo` Secret exists in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The chart defaults off, does not create a Secret, and does not change the default model or memory pilot. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
+The production chart defaults to `ergo.enabled=true`. It requires the separately managed `opencode-ergo` Secret in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; the chart does not create it, and the pod cannot start without it. Set `ergo.enabled=false` before installing or upgrading if the Secret is not provisioned or the deployment is not approved to send task data to Bedrock. The regular chat model and the isolated memory pilot are unchanged. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
 
-Selecting Ergo sends prompts, session context, and any tool results to Amazon Bedrock. Enable it only after the owner approves the applicable license and permitted data classes. Use synthetic, non-sensitive inputs and tool results when verifying catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
+Selecting Ergo or delegating to the default `terra` worker sends task inputs and any tool results to Amazon Bedrock. Confirm the applicable terms and permitted data classes before rollout. Use synthetic, non-sensitive inputs and tool results when verifying catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
 
 ## Memory pilot (opt-in)
 
@@ -489,10 +489,10 @@ retains `high` effort. The separate `glm-flash` worker and isolated memory pilot
 retain their existing pins. CI checks the rendered agents against the expected
 model pins; verify inference and bounded read-only tool calls after rollout.
 
-With `ergo.enabled=true`, the rendered `terra` worker uses
+By default (`ergo.enabled=true`), the rendered `terra` worker uses
 `bedrock-ergo/us.amazon.ergo-1.0` at `medium`; with Ergo off, it retains GPT-6.1
-Terra at `medium`. Existing opt-ins switch on chart upgrade without a values
-change. No other worker or primary is rerouted. Confirm the allowed task data
+Terra at `medium`. Deployments without an explicit opt-out switch on chart
+upgrade. No other worker or primary is rerouted. Confirm the allowed task data
 classes before rollout, then verify the model, a streamed synthetic response,
 and a bounded read-only tool call from a fresh `terra` child.
 
