@@ -30,7 +30,7 @@ The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
 | Agents | Model | Variant |
 | --- | --- | --- |
 | All ten primaries | `openai/gpt-6.2-sol` | `medium` |
-| `terra` (Ergo off) | `openai/gpt-6.1-terra` | `medium` |
+| `terra` | `openai/gpt-6.1-terra` | `medium` |
 | `cloud-architecture-reviewer`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
 | `adversarial-code-reviewer`, `infra-security-reviewer` | `openai/gpt-6.2-sol` | `high` |
 | `recruiter-resume-reviewer` | `openai/gpt-6.2-sol` | `high` |
@@ -392,7 +392,7 @@ chart CI proves none of these.
 
 The production chart defaults to `ergo.enabled=true`. It requires the separately managed `opencode-ergo` Secret in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; the chart does not create it, and the pod cannot start without it. Set `ergo.enabled=false` before installing or upgrading if the Secret is not provisioned or the deployment is not approved to send task data to Bedrock. The regular chat model and the isolated memory pilot are unchanged. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
 
-Selecting Ergo or delegating to the default `terra` worker sends task inputs and any tool results to Amazon Bedrock. Confirm the applicable terms and permitted data classes before rollout. Use synthetic, non-sensitive inputs and tool results when verifying catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
+Selecting Ergo or delegating to the `ergo` worker sends task inputs and any tool results to Amazon Bedrock. Confirm the applicable terms and permitted data classes before rollout. Use synthetic, non-sensitive inputs and tool results when verifying catalog visibility, a streamed response, and a read-only tool round trip on the deployed version. Disable the flag to remove the provider, `ergo` worker, and pod credential references. The enabled chart watches that Secret for rotation using the existing reloader.
 
 ## Memory pilot (opt-in)
 
@@ -479,7 +479,16 @@ is deferred.
 4. Treat that pull request as a separate desired-state change gated by `kustomize-cluster` required checks. Its creation does not deploy or sync Argo CD.
 5. After the GitOps pin merge, verify the `gitops-workloads` root, `opencode` child Application, Deployment rollout, pods, events, and representative OpenCode behavior.
 
-### 0.5.12 MiniMax and GLM model refresh and consumer coordination
+### 0.5.13 Terra and Ergo workers
+
+`terra` uses GPT-6.1 Terra at `medium` regardless of the Ergo flag. The separate
+`ergo` worker uses the US Bedrock profile at `medium` and appears only when
+`ergo.enabled=true` (the production default). No other worker is rerouted.
+After publication, update the exact chart/API assertion to (`0.5.13`, `2`) in
+the generated GitOps pin PR, retaining current consumer values. Verify the
+dedicated Bedrock IAM fix before testing Ergo with synthetic inputs.
+
+### Historical 0.5.12 MiniMax and GLM model refresh and consumer coordination
 
 The `minimax` bulk-work subagent now pins `minimax-coding-plan/MiniMax-M4`.
 [M4 is included on every M Plan tier](https://platform.minimax.io/docs/token-plan/intro);

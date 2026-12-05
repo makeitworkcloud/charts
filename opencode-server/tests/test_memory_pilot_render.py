@@ -457,11 +457,11 @@ class BaselineParity(unittest.TestCase):
             baseline_chart = self._extract_baseline(tmp)
             baseline_agents = os.path.join(baseline_chart, "files", "agents")
             current_agents = os.path.join(CHART_DIR, "files", "agents")
-            self.assertEqual(sorted(os.listdir(current_agents)), sorted(os.listdir(baseline_agents)))
+            self.assertEqual(set(os.listdir(current_agents)), set(os.listdir(baseline_agents)) | {"ergo.md"})
             self.assertEqual(len(PRIMARY_RUNTIME_POLICY_FILES), 10)
             expected = {"career.md", "default.md", "grillmaster.md", "homerepair.md", "homesteader.md", "lawnmowerman.md", "makeitwork.md", "mechanic.md", "teacher.md", "xnoto.md"}
             self.assertEqual(set(PRIMARY_RUNTIME_POLICY_FILES), expected)
-            for name in sorted(os.listdir(current_agents)):
+            for name in sorted(os.listdir(baseline_agents)):
                 with open(os.path.join(baseline_agents, name), "rb") as handle:
                     baseline_bytes = handle.read()
                 with open(os.path.join(current_agents, name), "rb") as handle:
@@ -1149,16 +1149,24 @@ class DefaultRendering(unittest.TestCase):
 
 
 class ErgoRendering(unittest.TestCase):
-    def test_default_switches_only_terra_agent_model(self):
-        off = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"].copy()
-        on = by_kind(render_docs([]), "ConfigMap")["data"].copy()
+    def test_default_adds_only_ergo_agent_and_keeps_terra(self):
+        disabled = render_docs(["--set", "ergo.enabled=false"])
+        enabled = render_docs([])
+        off = by_kind(disabled, "ConfigMap")["data"].copy()
+        on = by_kind(enabled, "ConfigMap")["data"].copy()
         off.pop("opencode.json")
         on.pop("opencode.json")
-        terra = off["terra.md"]
-        old = "\nmodel: openai/gpt-6.1-terra\nvariant: medium\n"
-        self.assertEqual(terra.count(old), 1)
-        off["terra.md"] = terra.replace(old, "\nmodel: bedrock-ergo/us.amazon.ergo-1.0\nvariant: medium\n")
+        with open(os.path.join(CHART_DIR, "files", "agents", "ergo.md"), encoding="utf-8") as handle:
+            self.assertEqual(on.pop("ergo.md"), handle.read().rstrip("\n"))
+        self.assertIn("\nmode: subagent\nmodel: bedrock-ergo/us.amazon.ergo-1.0\nvariant: medium\n", by_kind(enabled, "ConfigMap")["data"]["ergo.md"])
+        self.assertIn("\nmodel: openai/gpt-6.1-terra\nvariant: medium\n", on["terra.md"])
         self.assertEqual(on, off)
+        off_pod = by_kind(disabled, "Deployment")["spec"]["template"]["spec"]
+        on_pod = by_kind(enabled, "Deployment")["spec"]["template"]["spec"]
+        off_items = volume(off_pod, "config-source")["configMap"]["items"]
+        on_items = volume(on_pod, "config-source")["configMap"]["items"].copy()
+        on_items.remove({"key": "ergo.md", "path": "agents/ergo.md"})
+        self.assertEqual(on_items, off_items)
 
     def test_default_adds_only_ergo_and_scopes_secret_refs(self):
         disabled = render_docs(["--set", "ergo.enabled=false"])

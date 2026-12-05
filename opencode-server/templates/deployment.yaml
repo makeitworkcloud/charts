@@ -169,8 +169,10 @@ spec:
               - key: AGENTS.md
                 path: AGENTS.md
 {{- range $path, $_ := .Files.Glob "files/agents/*.md" }}
+{{- if or $.Values.ergo.enabled (ne $path "files/agents/ergo.md") }}
               - key: {{ base $path }}
                 path: agents/{{ base $path }}
+{{- end }}
 {{- end }}
 {{- range $path, $_ := .Files.Glob "files/skills/*/SKILL.md" }}
               - key: {{ trimPrefix "files/" $path | replace "/" "-" }}
