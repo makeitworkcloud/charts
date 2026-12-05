@@ -23,7 +23,11 @@ data:
 {{ .Files.Get "files/AGENTS.md" | indent 4 }}
 {{- range $path, $_ := .Files.Glob "files/agents/*.md" }}
   {{ base $path }}: |-
-{{ $.Files.Get $path | indent 4 }}
+{{- $agent := $.Files.Get $path }}
+{{- if and $.Values.ergo.enabled (eq $path "files/agents/terra.md") }}
+{{- $agent = replace "\nmodel: openai/gpt-6.1-terra\n" "\nmodel: bedrock-ergo/us.amazon.ergo-1.0\n" $agent }}
+{{- end }}
+{{ $agent | indent 4 }}
 {{- end }}
 {{- range $path, $_ := .Files.Glob "files/skills/*/SKILL.md" }}
   {{ trimPrefix "files/" $path | replace "/" "-" }}: |-

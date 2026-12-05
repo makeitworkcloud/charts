@@ -359,6 +359,24 @@ class BaselineParity(unittest.TestCase):
         with open(path, "wb") as handle:
             handle.write(content.replace(old, LIBVIRT_RECOVERY_NEW.encode("utf-8")))
 
+    def _apply_approved_minimax_refresh(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "minimax.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"model: minimax-coding-plan/MiniMax-M3\n"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"model: minimax-coding-plan/MiniMax-M4\n"))
+
+    def _apply_approved_glm_refresh(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "glm.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"model: zai-coding-plan/glm-5.3\n"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"model: zai-coding-plan/glm-5.4\n"))
+
     def _extract_baseline(self, tmp):
         archive = subprocess.run(["git", "archive", "--format=tar", BASELINE_SHA, "opencode-server"], capture_output=True, cwd=REPO_ROOT)
         self.assertEqual(archive.returncode, 0, archive.stderr.decode("utf-8", "replace"))
@@ -374,6 +392,8 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_terra_restoration(baseline_chart)
         self._apply_approved_reviewer_reasoning_change(baseline_chart)
         self._apply_approved_sol_refresh(baseline_chart)
+        self._apply_approved_minimax_refresh(baseline_chart)
+        self._apply_approved_glm_refresh(baseline_chart)
         self._apply_approved_libvirt_ownership_scope(baseline_chart)
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)
@@ -381,7 +401,7 @@ class BaselineParity(unittest.TestCase):
         return baseline_chart
 
     def _render_chart(self, chart_path):
-        proc = subprocess.run(["helm", "template", "test", chart_path], capture_output=True, text=True)
+        proc = subprocess.run(["helm", "template", "test", chart_path, "--set", "ergo.enabled=false"], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return [doc for doc in yaml.safe_load_all(proc.stdout) if doc is not None]
 
@@ -392,7 +412,7 @@ class BaselineParity(unittest.TestCase):
             shutil.copytree(chart_path, probe_chart)
             with open(os.path.join(probe_chart, "templates", "zz-raw-probe.yaml"), "w", encoding="utf-8") as handle:
                 handle.write('probe: {{ include (print $.Template.BasePath "/configmap.yaml") . | toJson }}\n')
-            proc = subprocess.run(["helm", "template", "test", probe_chart], capture_output=True, text=True)
+            proc = subprocess.run(["helm", "template", "test", probe_chart, "--set", "ergo.enabled=false"], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             for doc in yaml.safe_load_all(proc.stdout):
                 if isinstance(doc, dict) and "probe" in doc:
@@ -411,7 +431,7 @@ class BaselineParity(unittest.TestCase):
             with open(qa_engineer, "wb") as handle:
                 handle.write(pristine + b"\n")
             baseline_docs = self._render_chart(baseline_chart)
-            current_docs = [doc for doc in yaml.safe_load_all(render([])) if doc is not None]
+            current_docs = [doc for doc in yaml.safe_load_all(render(["--set", "ergo.enabled=false"])) if doc is not None]
             try:
                 self.assertEqual(current_docs, baseline_docs)
             except AssertionError:
@@ -429,7 +449,7 @@ class BaselineParity(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="opencode-server-baseline-") as tmp:
             baseline_chart = self._extract_baseline(tmp)
             baseline_config = by_kind(self._render_chart(baseline_chart), "ConfigMap")
-            current_config = by_kind(render_docs([]), "ConfigMap")
+            current_config = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")
             self.assertEqual(current_config["data"], baseline_config["data"])
 
     def test_approved_agent_runtime_changes_are_exact_and_rendered(self):
@@ -584,7 +604,7 @@ class LibvirtRecoveryScopeContract(unittest.TestCase):
 
     def test_source_and_rendered_skill_keep_ownership_and_approval_boundaries(self):
         source = chart_file(LIBVIRT_RECOVERY_PATH)
-        data = by_kind(render_docs([]), "ConfigMap")["data"]
+        data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
         rendered = data["skills-libvirt-host-and-vm-recovery-SKILL.md"]
         self.assertEqual(source, rendered)
         for text in (source, rendered):
@@ -651,7 +671,7 @@ class OpenAIModelVariantContract(unittest.TestCase):
         return header
 
     def test_source_and_rendered_openai_headers_match_exact_matrix(self):
-        data = by_kind(render_docs([]), "ConfigMap")["data"]
+        data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
         actual = set()
         for path in sorted(glob.glob(os.path.join(CHART_DIR, "files", "agents", "*.md"))):
             name = os.path.basename(path)
@@ -735,7 +755,7 @@ class KimiModelVariantContract(unittest.TestCase):
         for path in sorted(glob.glob(os.path.join(CHART_DIR, "files", "agents", "*.md"))):
             with open(path, "r", encoding="utf-8") as handle:
                 source[os.path.basename(path)] = handle.read()
-        data = by_kind(render_docs([]), "ConfigMap")["data"]
+        data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
         rendered = {name: text + "\n" for name, text in data.items() if name.endswith(".md") and name != "AGENTS.md" and not name.startswith("skills-")}
         with self.subTest(surface="source"):
             self.assert_inventory(source)
@@ -780,7 +800,7 @@ class CodebaseMemoryConsumerContract(unittest.TestCase):
         self.assertNotIn("falls back to 51 lines", text)
 
     def test_source_and_rendered_schema_and_rejection_contract(self):
-        data = by_kind(render_docs([]), "ConfigMap")["data"]
+        data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
         for name in PRIMARY_RUNTIME_POLICY_FILES + ("kimi.md", "kimi-256k.md"):
             source = chart_file("files", "agents", name)
             with self.subTest(agent=name):
@@ -1002,7 +1022,7 @@ class MechanicAgentContract(unittest.TestCase):
             self.assertIn(marker, self.policy, marker)
 
     def test_production_configmap_mounts_mechanic(self):
-        config_map = by_kind(render_docs([]), "ConfigMap")
+        config_map = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")
         self.assertEqual(
             config_map["data"]["mechanic.md"],
             chart_file("files", "agents", "mechanic.md"),
@@ -1029,7 +1049,7 @@ class ImageContract(unittest.TestCase):
         self.assertNotIn("{{ .Values.image.repository }}", pilot_template)
 
     def test_production_render_uses_v2_image_args_strategy_and_db_env(self):
-        deployment = by_kind(render_docs([]), "Deployment")
+        deployment = by_kind(render_docs(["--set", "ergo.enabled=false"]), "Deployment")
         self.assertEqual(deployment["spec"]["strategy"], {"type": "Recreate"})
         item = container(deployment["spec"]["template"]["spec"], "opencode")
         self.assertEqual(item["image"], PROD_IMAGE)
@@ -1046,7 +1066,7 @@ class ImageContract(unittest.TestCase):
 class DefaultRendering(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rendered = render([])
+        cls.rendered = render(["--set", "ergo.enabled=false"])
         cls.docs = [doc for doc in yaml.safe_load_all(cls.rendered) if doc is not None]
         cls.config_map = by_kind(cls.docs, "ConfigMap")
         cls.deployment = by_kind(cls.docs, "Deployment")
@@ -1129,9 +1149,21 @@ class DefaultRendering(unittest.TestCase):
 
 
 class ErgoRendering(unittest.TestCase):
-    def test_opt_in_adds_only_ergo_and_scopes_secret_refs(self):
-        disabled = render_docs([])
-        enabled = render_docs(["--set", "ergo.enabled=true"])
+    def test_default_switches_only_terra_agent_model(self):
+        off = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"].copy()
+        on = by_kind(render_docs([]), "ConfigMap")["data"].copy()
+        off.pop("opencode.json")
+        on.pop("opencode.json")
+        terra = off["terra.md"]
+        old = "\nmodel: openai/gpt-6.1-terra\nvariant: medium\n"
+        self.assertEqual(terra.count(old), 1)
+        off["terra.md"] = terra.replace(old, "\nmodel: bedrock-ergo/us.amazon.ergo-1.0\nvariant: medium\n")
+        self.assertEqual(on, off)
+
+    def test_default_adds_only_ergo_and_scopes_secret_refs(self):
+        disabled = render_docs(["--set", "ergo.enabled=false"])
+        enabled = render_docs([])
+        self.assertEqual(enabled, render_docs(["--set", "ergo.enabled=true"]))
         baseline = json.loads(by_kind(disabled, "ConfigMap")["data"]["opencode.json"])
         config = json.loads(by_kind(enabled, "ConfigMap")["data"]["opencode.json"])
         self.assertEqual(config.pop("enabled_providers"), baseline.pop("enabled_providers") + ["bedrock-ergo"])

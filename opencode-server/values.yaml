@@ -16,7 +16,7 @@ secrets:
   zai: opencode-zai
 
 ergo:
-  enabled: false
+  enabled: true
 
 # Isolated memory pilot mode locked to the reviewed contract names validated
 # in templates/pilot-deployment.yaml. See docs/memory-pilot.md.
