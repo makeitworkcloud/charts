@@ -359,6 +359,15 @@ class BaselineParity(unittest.TestCase):
         with open(path, "wb") as handle:
             handle.write(content.replace(old, LIBVIRT_RECOVERY_NEW.encode("utf-8")))
 
+    def _apply_approved_minimax_refresh(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "minimax.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"model: minimax-coding-plan/MiniMax-M3\n"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"model: minimax-coding-plan/MiniMax-M4\n"))
+
     def _extract_baseline(self, tmp):
         archive = subprocess.run(["git", "archive", "--format=tar", BASELINE_SHA, "opencode-server"], capture_output=True, cwd=REPO_ROOT)
         self.assertEqual(archive.returncode, 0, archive.stderr.decode("utf-8", "replace"))
@@ -374,6 +383,7 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_terra_restoration(baseline_chart)
         self._apply_approved_reviewer_reasoning_change(baseline_chart)
         self._apply_approved_sol_refresh(baseline_chart)
+        self._apply_approved_minimax_refresh(baseline_chart)
         self._apply_approved_libvirt_ownership_scope(baseline_chart)
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)

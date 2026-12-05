@@ -479,7 +479,19 @@ is deferred.
 4. Treat that pull request as a separate desired-state change gated by `kustomize-cluster` required checks. Its creation does not deploy or sync Argo CD.
 5. After the GitOps pin merge, verify the `gitops-workloads` root, `opencode` child Application, Deployment rollout, pods, events, and representative OpenCode behavior.
 
-### 0.5.11 consumer coordination gate
+### 0.5.12 MiniMax model refresh and consumer coordination
+
+The `minimax` bulk-work subagent now pins `minimax-coding-plan/MiniMax-M4`.
+[M4 is included on every M Plan tier](https://platform.minimax.io/docs/token-plan/intro);
+the old M3 pin no longer resolves in OpenCode. No other agent, provider, or
+reasoning variant changes. CI checks the rendered agent against the expected
+model pin; verify inference and a bounded read-only tool call after rollout.
+
+After publication, update the exact chart/API assertion to (`0.5.12`, `2`) in
+the generated `kustomize-cluster` pin PR. Preserve current consumer values,
+including Ergo, and do not bypass required checks.
+
+### Historical 0.5.11 consumer coordination gate
 
 The consumer currently asserts chart/API pair (`0.5.10`, `2`). After
 publication, update that exact assertion in the generated `0.5.11` pin PR,
