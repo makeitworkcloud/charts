@@ -30,7 +30,7 @@ The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
 | Agents | Model | Variant |
 | --- | --- | --- |
 | All ten primaries | `openai/gpt-6.2-sol` | `medium` |
-| `terra` | `openai/gpt-6.1-terra` | `medium` |
+| `terra` (Ergo off) | `openai/gpt-6.1-terra` | `medium` |
 | `cloud-architecture-reviewer`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
 | `adversarial-code-reviewer`, `infra-security-reviewer` | `openai/gpt-6.2-sol` | `high` |
 | `recruiter-resume-reviewer` | `openai/gpt-6.2-sol` | `high` |
@@ -488,6 +488,13 @@ the old M3 pin no longer resolves in OpenCode. The `glm` subagent moves to
 retains `high` effort. The separate `glm-flash` worker and isolated memory pilot
 retain their existing pins. CI checks the rendered agents against the expected
 model pins; verify inference and bounded read-only tool calls after rollout.
+
+With `ergo.enabled=true`, the rendered `terra` worker uses
+`bedrock-ergo/us.amazon.ergo-1.0` at `medium`; with Ergo off, it retains GPT-6.1
+Terra at `medium`. Existing opt-ins switch on chart upgrade without a values
+change. No other worker or primary is rerouted. Confirm the allowed task data
+classes before rollout, then verify the model, a streamed synthetic response,
+and a bounded read-only tool call from a fresh `terra` child.
 
 After publication, update the exact chart/API assertion to (`0.5.12`, `2`) in
 the generated `kustomize-cluster` pin PR. Preserve current consumer values,

@@ -1149,6 +1149,17 @@ class DefaultRendering(unittest.TestCase):
 
 
 class ErgoRendering(unittest.TestCase):
+    def test_opt_in_switches_only_terra_agent_model(self):
+        off = by_kind(render_docs([]), "ConfigMap")["data"].copy()
+        on = by_kind(render_docs(["--set", "ergo.enabled=true"]), "ConfigMap")["data"].copy()
+        off.pop("opencode.json")
+        on.pop("opencode.json")
+        terra = off["terra.md"]
+        old = "\nmodel: openai/gpt-6.1-terra\nvariant: medium\n"
+        self.assertEqual(terra.count(old), 1)
+        off["terra.md"] = terra.replace(old, "\nmodel: bedrock-ergo/us.amazon.ergo-1.0\nvariant: medium\n")
+        self.assertEqual(on, off)
+
     def test_opt_in_adds_only_ergo_and_scopes_secret_refs(self):
         disabled = render_docs([])
         enabled = render_docs(["--set", "ergo.enabled=true"])
