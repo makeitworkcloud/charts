@@ -391,6 +391,15 @@ class BaselineParity(unittest.TestCase):
         with open(path, "wb") as handle:
             handle.write(content.replace(old_variant, b"variant: max\n"))
 
+    def _apply_approved_engineering_role_references(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "devops-engineer.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"infra-security-reviewer"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"security-engineer"))
+
     def _apply_approved_libvirt_ownership_scope(self, baseline_chart):
         path = os.path.join(baseline_chart, LIBVIRT_RECOVERY_PATH)
         with open(path, "rb") as handle:
@@ -447,6 +456,7 @@ class BaselineParity(unittest.TestCase):
                 os.path.join(CHART_DIR, "files", "agents", new_name),
                 os.path.join(baseline_chart, "files", "agents", new_name),
             )
+        self._apply_approved_engineering_role_references(baseline_chart)
         self._apply_approved_production_runtime_changes(baseline_chart)
         for relative in (
             "files/agents/factory-pr-reviewer.md",
@@ -972,6 +982,15 @@ class PersistentKnowledgePolicyContract(unittest.TestCase):
             self.assertEqual(current.count(marker), 1, name)
             self.assertEqual(baseline.count(marker), 1, name)
             expected = baseline[baseline.index(marker):]
+            expected = expected.replace(
+                b"specialized reviewer subagents",
+                b"specialized engineering subagents",
+            )
+            for old_name, new_name in RENAMED_AGENT_FILES.items():
+                expected = expected.replace(
+                    old_name[:-3].encode("utf-8"),
+                    new_name[:-3].encode("utf-8"),
+                )
             prefixes = (
                 b"- Before the first GitHub search or write",
                 b"- For repository discovery and content exploration",
