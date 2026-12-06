@@ -767,6 +767,18 @@ class AgentModelVariantContract(unittest.TestCase):
         self.assertEqual(expected_seen, set(expected))
         self.assertEqual(actual, set(self.EXPECTED_OPENAI))
 
+    def test_renamed_agent_ids_are_absent_from_current_agents(self):
+        agents_dir = os.path.join(CHART_DIR, "files", "agents")
+        current = set(os.listdir(agents_dir))
+        for old_name, new_name in RENAMED_AGENT_FILES.items():
+            self.assertNotIn(old_name, current)
+            self.assertIn(new_name, current)
+        for name in current:
+            with open(os.path.join(agents_dir, name), "r", encoding="utf-8") as handle:
+                text = handle.read()
+            for old_name in RENAMED_AGENT_FILES:
+                self.assertNotIn(old_name[:-3], text, (name, old_name))
+
     def test_header_contract_rejects_missing_wrong_and_duplicate_selections(self):
         expected = ("openai/gpt-6.1-terra", "medium")
         valid = "---\nmodel: openai/gpt-6.1-terra\nvariant: medium\n---\n"
