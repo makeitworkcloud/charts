@@ -709,6 +709,7 @@ class AgentModelVariantContract(unittest.TestCase):
     def test_source_and_rendered_headers_match_exact_matrix(self):
         data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
         expected = self.EXPECTED_OPENAI | self.OTHER_EXPECTED
+        expected_seen = set()
         actual = set()
         for path in sorted(glob.glob(os.path.join(CHART_DIR, "files", "agents", "*.md"))):
             name = os.path.basename(path)
@@ -718,9 +719,11 @@ class AgentModelVariantContract(unittest.TestCase):
             if str(header.get("model", "")).startswith("openai/"):
                 actual.add(name)
             if name in expected:
+                expected_seen.add(name)
                 with self.subTest(agent=name):
                     self.assert_header(text, expected[name])
                     self.assert_header(data[name] + "\n", expected[name])
+        self.assertEqual(expected_seen, set(expected))
         self.assertEqual(actual, set(self.EXPECTED_OPENAI))
 
     def test_header_contract_rejects_missing_wrong_and_duplicate_selections(self):
