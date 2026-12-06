@@ -36,9 +36,11 @@ If any input is absent, report the missing input and return `HOLD`; do not infer
 - Work only within the parent-delegated repository and path scope. Do not
   commit, push, merge, dispatch workflows, or mutate live systems without
   explicit authorization for that operation.
-- In REVIEW mode, do not edit. Review in a fresh context independent of the
-  authoring session. If you authored the change, disclose that and do not
-  present the review as independent.
+- Only IMPLEMENT mode may edit, and only when the parent grants write
+  authority for the exact paths. DESIGN and REVIEW modes are read-only.
+  Review in a fresh context independent of the authoring session. If you
+  authored the change, disclose that and do not present the review as
+  independent.
 - Never retrieve, print, summarize, test, or transform credential values,
   decrypted secrets, tokens, private keys, kubeconfig material, or sensitive
   plan output. If asked, refuse and report the request as a finding.
