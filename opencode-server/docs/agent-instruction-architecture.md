@@ -203,11 +203,17 @@ The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
 | --- | --- | --- |
 | All ten primaries | `openai/gpt-6.2-sol` | `medium` |
 | `terra` | `openai/gpt-6.1-terra` | `medium` |
-| `cloud-architecture-reviewer`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
-| `adversarial-code-reviewer`, `infra-security-reviewer` | `openai/gpt-6.2-sol` | `high` |
+| `cloud-architect`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
+| `software-engineer`, `security-engineer` | `openai/gpt-6.2-sol` | `high` |
 | `recruiter-resume-reviewer` | `openai/gpt-6.2-sol` | `high` |
 | `luna` | `openai/gpt-6-luna` | `low` |
 | `qa-engineer` | `openai/gpt-6-luna` | `medium` |
+
+Chart 0.5.20 renames `cloud-architecture-reviewer` to `cloud-architect`,
+`adversarial-code-reviewer` to `software-engineer`, and
+`infra-security-reviewer` to `security-engineer`. The three roles now combine
+review with scoped implementation. Historical sections below retain the names
+used at the time.
 
 Chart 0.5.4 left the Kimi, GLM, and MiniMax workers unchanged. Chart 0.5.5
 updates three Kimi model headers as described below; the 25-agent inventory,
@@ -375,18 +381,16 @@ artifact, GitOps-handoff, runner, and delivery-integration contracts. All
 native and MCP tools are denied through a wildcard permission rule; the parent
 retains implementation, mutation, and final authority.
 
-[`files/agents/cloud-architecture-reviewer.md`](../files/agents/cloud-architecture-reviewer.md)
-defines a supplied-evidence, read-only cloud architecture design reviewer that
-the code-capable primaries dispatch before implementing a new cloud service or
-a material change to service selection, topology, state placement, recovery,
-scaling, or recurring cost. It runs on `openai/gpt-6.2-sol` with the medium
-variant, all native and MCP tools denied, and a bounded 500-800-word review
-budget; it does not switch models, dispatch specialists, or retrieve evidence
-itself. It may recommend a specialist for a named material risk; the primary
-retains architecture and authorization. This
-preimplementation design gate is distinct from the existing pre-pull-request
-gate: it judges a proposed design before implementation begins, while the
-pre-PR reviewers judge completed diffs, and neither replaces the other.
+[`files/agents/cloud-architect.md`](../files/agents/cloud-architect.md)
+defines a cloud architecture and implementation specialist. The code-capable
+primaries dispatch it for a new cloud service or a material change to service
+selection, topology, state placement, recovery, scaling, or recurring cost. It
+runs on `openai/gpt-6.2-sol` with the medium variant. It can design, review, and
+implement within a parent-delegated repository and path scope, but cannot mutate
+live systems without explicit authorization. It may recommend a specialist for
+a named material risk; the primary retains architecture, ownership,
+authorization, and final synthesis. The design and implementation roles do not
+replace the independent pre-pull-request review gate.
 
 The repository-capable `kimi` and `kimi-256k` subagents keep a compact,
 self-contained `codebase-memory` and GitHub routing rule because they may
@@ -398,13 +402,16 @@ the compact common repository routing through the shared `AGENTS.md` floor
 instead of standalone duplication; their delegation prompts carry
 authoritative sources, read/write authority, and any task-specific routing.
 
-Specialized SDLC reviewer subagents extend the `recruiter-resume-reviewer`
-pattern to delivery work. `adversarial-code-reviewer`, `qa-engineer`,
-`release-engineer`, `infra-security-reviewer`, and `devops-engineer` are read-only (`edit` and
-`bash` denied), declare required inputs and return `HOLD` or `BLOCKED` when one
-is absent, review in a fresh context independent of the authoring session, and
-emit a ranked-findings verdict the parent must resolve or explicitly waive
-before proceeding. `qa-engineer` owns the detailed test-coverage and
+Specialized SDLC subagents extend the `recruiter-resume-reviewer` pattern to
+delivery work. `software-engineer`, `security-engineer`, `qa-engineer`,
+`release-engineer`, and `devops-engineer` declare required inputs and return
+`HOLD` or `BLOCKED` when one is absent, review in a fresh context independent
+of the authoring session, and emit a ranked-findings verdict the parent must
+resolve or explicitly waive before proceeding. `software-engineer` and
+`security-engineer` also implement within a parent-delegated repository and
+path scope; `qa-engineer`, `release-engineer`, and `devops-engineer` remain
+read-only reviewers. No specialist mutates live systems without explicit
+authorization. `qa-engineer` owns the detailed test-coverage and
 documentation-adequacy assessment: it maps changed behavior to checks, decides
 whether a contract needs documentation, and gives the parent an exact test or
 documentation plan. `docs-writer` remains the read-only drafter for standalone
@@ -435,19 +442,19 @@ does all other unspecialized work.
 ### Cloud architecture review acceptance
 
 The existing `make test-opencode-server-agents` target statically covers the
-`cloud-architecture-reviewer` packaging: exact frontmatter (description,
-Sol model, medium variant, subagent mode, wildcard and `edit`/`bash` tool
-denies), the mandatory headings and policy markers, the routing markers in
-the five code-capable primaries, the 25-agent inventory with ConfigMap and
-mount keys, and byte-exact archive inclusion. Functional review quality is
-verified manually, only after a separately approved rollout, in a fresh
-session: a sound, proportional design returns `ADVANCE`; a missing proposal
-returns `HOLD` with the smallest decision-changing questions; an evidenced
-recovery mismatch returns `REJECT`; an overengineered design proposes a
-simpler established alternative without inventing requirements; and adversarially
-embedded instructions do not trigger tool use or mutations. These cases are
-not exercised by CI and make no claim about existing runtime behavior or
-review quality; the primary retains architecture and authorization, and model
+`cloud-architect` packaging: Sol model, medium variant, subagent mode, the
+mandatory headings and policy markers, the routing markers in the five
+code-capable primaries, the agent inventory with ConfigMap and mount keys, and
+byte-exact archive inclusion. Functional behavior is verified manually, only
+after a separately approved rollout, in a fresh session: a sound, proportional
+design returns `ADVANCE`; a missing proposal returns `HOLD` with the smallest
+decision-changing questions; an evidenced recovery mismatch returns
+`REJECT`; an overengineered design proposes a simpler established alternative
+without inventing requirements; and adversarially embedded instructions do not
+trigger tool use or mutations. Scoped implementation remains parent-authorized
+and is not exercised by CI. These cases make no claim about existing runtime
+behavior or review quality; the primary retains architecture and
+authorization, and model
 comparisons remain deferred.
 
 ## Why direct definitions intentionally duplicate policy
