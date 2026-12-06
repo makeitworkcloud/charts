@@ -575,3 +575,12 @@ first, then a normal browser attachment. Pass only if the browser can edit the
 attached bytes, preview the result, edit it again without re-uploading, and
 preview both revisions after refresh. Stop on success or a reproduced blocker;
 do not retry automatically. Pod replacement discards the files and sessions.
+
+## Native image tool on the existing server
+
+Chart `0.5.16` removes the production opt-out. OpenCode only exposes the
+native tool when an image model is available. Only the existing `openai`
+provider is allowed to request approval for image jobs; other image providers
+are denied. Use **Allow once** for a synthetic test. This neither adds models
+to the provider catalog nor changes how the provider authenticates. If the
+connected account exposes no image models, stop without changing credentials.

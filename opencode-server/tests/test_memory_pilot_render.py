@@ -299,7 +299,12 @@ class BaselineParity(unittest.TestCase):
             config = handle.read()
         default_agent = b'  "default_agent": "default",\n'
         self.assertEqual(config.count(default_agent), 1)
-        config = config.replace(default_agent, default_agent + b'  "experimental": {"image_generate": false},\n')
+        config = config.replace(default_agent, default_agent + (
+            b'  "permissions": [\n'
+            b'    {"action": "generate_image", "resource": "*", "effect": "deny"},\n'
+            b'    {"action": "generate_image", "resource": "openai/*", "effect": "ask"}\n'
+            b'  ],\n'
+        ))
         with open(config_path, "wb") as handle:
             handle.write(config)
         values_path = os.path.join(baseline_chart, "values.yaml")
