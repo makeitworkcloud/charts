@@ -8,9 +8,7 @@ metadata:
     ignore-check.kube-linter.io/unset-cpu-requirements: "single-node policy"
     ignore-check.kube-linter.io/unset-memory-requirements: "single-node policy"
 {{- if .Values.ergo.enabled }}
-    secret.reloader.stakater.com/reload: {{ printf "%s,opencode-ergo" .Values.secrets.openaiAuth | quote }}
-{{- else }}
-    secret.reloader.stakater.com/reload: {{ .Values.secrets.openaiAuth | quote }}
+    secret.reloader.stakater.com/reload: "opencode-ergo"
 {{- end }}
 spec:
   replicas: 1
@@ -51,53 +49,6 @@ spec:
               mountPath: /home/opencode/.config/opencode
             - name: config-source
               mountPath: /config-source
-              readOnly: true
-        - name: seed-openai-auth
-          image: docker.io/alpine/git:v2.49.1
-          command: [/bin/sh, -ec]
-          args:
-            - |
-              auth_dir=/home/opencode/.local/share/opencode
-              auth_file="$auth_dir/auth.json"
-              revision_file=/secrets/openai/auth-seed-revision
-              marker_file="$auth_dir/.auth-seed-revision"
-
-              mkdir -p "$auth_dir"
-              test -s /secrets/openai/auth.json
-              if [ -f "$revision_file" ] && [ ! -s "$revision_file" ]; then
-                echo "OpenAI auth seed revision must not be empty" >&2
-                exit 1
-              fi
-
-              seed_auth() {
-                umask 077
-                cp /secrets/openai/auth.json "$auth_file.tmp"
-                chmod 600 "$auth_file.tmp"
-                mv "$auth_file.tmp" "$auth_file"
-                if [ -f "$revision_file" ]; then
-                  cp "$revision_file" "$marker_file.tmp"
-                  chmod 600 "$marker_file.tmp"
-                  mv "$marker_file.tmp" "$marker_file"
-                else
-                  rm -f "$marker_file"
-                fi
-              }
-
-              if [ ! -s "$auth_file" ]; then
-                seed_auth
-              elif [ -f "$revision_file" ] && { [ ! -f "$marker_file" ] || ! cmp -s "$revision_file" "$marker_file"; }; then
-                seed_auth
-              fi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
-            readOnlyRootFilesystem: true
-          volumeMounts:
-            - name: home
-              mountPath: /home/opencode
-            - name: openai-auth
-              mountPath: /secrets/openai
               readOnly: true
       containers:
         - name: opencode
@@ -156,8 +107,6 @@ spec:
           persistentVolumeClaim: {claimName: {{ .Values.persistence.existingClaim }}}
         - name: artifacts
           persistentVolumeClaim: {claimName: {{ .Values.persistence.artifactsExistingClaim }}}
-        - name: openai-auth
-          secret: {secretName: {{ .Values.secrets.openaiAuth }}}
         - name: config
           emptyDir: {}
         - name: config-source

@@ -287,20 +287,18 @@ SlideSpeak is consumed through its direct in-cluster proxy client. Its API key i
 
 Never put credentials, decrypted values, kubeconfigs, private keys, or tokens in chart files or values.
 
-## OpenAI OAuth seed rotation
+## OpenAI provider sign-in
 
-The cluster-owned `opencode-openai-auth` Secret may contain an optional,
-non-sensitive `auth-seed-revision` key alongside its encrypted `auth.json`.
-The init container records that revision on the persistent home PVC and replaces
-`auth.json` atomically only when the revision changes or no credential exists.
-This preserves OAuth refresh-token rotation across ordinary pod restarts.
+While attached to the shared server, run `/connect`, choose **OpenAI**, and
+select **Sign in with ChatGPT**. Use the account intended for the shared
+server. OpenCode stores the connection on the existing home PVC. Sign in
+again if the grant is invalidated or the server starts with a new home PVC.
+This is separate from the server's HTTP Basic authentication.
 
-The Deployment opts into Reloader for that named Secret. The consuming cluster
-must configure Reloader to watch the `opencode` namespace. During an intentional
-credential rotation, update the encrypted `auth.json` and increment
-`auth-seed-revision` in the same GitOps revision. Do not add the revision until
-a fresh credential is ready: a revision change deliberately replaces the
-persisted OAuth grant.
+Starting with chart `0.5.18`, the Deployment no longer seeds OpenAI OAuth
+from `opencode-openai-auth`. Keep that Secret until the new chart has rolled
+out and a normal OpenAI request succeeds. After removing the Secret, do not
+roll back to an older chart that requires it without restoring the Secret.
 
 ## Rendered resources
 

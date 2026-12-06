@@ -18,14 +18,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: Azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+      - uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - id: hygiene
         name: Run repository hygiene
         continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install pre-commit "PyYAML==6.0.3"
+          python -m pip install pre-commit "PyYAML==6.0.4"
           pre-commit run --all-files --show-diff-on-failure --color=never 2>&1 | tee hygiene.log
       - id: helm
         name: Run Helm validation
@@ -145,7 +145,7 @@ jobs:
         chart: ${{ fromJson(needs.detect.outputs.charts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+      - uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - run: make package-chart CHART="${{ matrix.chart }}" DESTINATION=.packages
       - name: Publish chart
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -179,7 +179,7 @@ jobs:
 
       - name: Create scoped GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: "4745727"
           private-key: ${{ secrets.CHART_UPDATER_GITHUB_APP_PRIVATE_KEY }}

@@ -449,7 +449,7 @@ class BaselineParity(unittest.TestCase):
         finally:
             shutil.rmtree(probe_root)
 
-    def test_production_render_matches_baseline_with_approved_agent_changes(self):
+    def test_production_render_matches_baseline_with_approved_changes(self):
         with tempfile.TemporaryDirectory(prefix="opencode-server-baseline-") as tmp:
             baseline_chart = self._extract_baseline(tmp)
             qa_engineer = os.path.join(tmp, BASELINE_QA_ENGINEER)
@@ -459,6 +459,11 @@ class BaselineParity(unittest.TestCase):
             with open(qa_engineer, "wb") as handle:
                 handle.write(pristine + b"\n")
             baseline_docs = self._render_chart(baseline_chart)
+            deployment = by_kind(baseline_docs, "Deployment")
+            del deployment["metadata"]["annotations"]["secret.reloader.stakater.com/reload"]
+            pod = deployment["spec"]["template"]["spec"]
+            for key, name in (("initContainers", "seed-openai-auth"), ("volumes", "openai-auth")):
+                pod[key].remove(next(item for item in pod[key] if item["name"] == name))
             current_docs = [doc for doc in yaml.safe_load_all(render(["--set", "ergo.enabled=false"])) if doc is not None]
             try:
                 self.assertEqual(current_docs, baseline_docs)
@@ -1145,7 +1150,12 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(mounts["artifacts"], "/artifacts")
         self.assertEqual(volume(self.spec, "home"), {"name": "home", "persistentVolumeClaim": {"claimName": "opencode-home"}})
         self.assertEqual(volume(self.spec, "artifacts"), {"name": "artifacts", "persistentVolumeClaim": {"claimName": "opencode-artifacts"}})
-        self.assertEqual(volume(self.spec, "openai-auth"), {"name": "openai-auth", "secret": {"secretName": "opencode-openai-auth"}})
+
+    def test_openai_grant_is_not_seeded_at_startup(self):
+        self.assertEqual([item["name"] for item in self.spec["initContainers"]], ["seed-opencode-config"])
+        self.assertNotIn("opencode-openai-auth", self.rendered)
+        self.assertNotIn("/secrets/openai", self.rendered)
+        self.assertNotIn("secret.reloader.stakater.com/reload", self.deployment["metadata"]["annotations"])
 
     def test_default_render_carries_no_pilot_surfaces(self):
         for forbidden in ("memory-pilot", "opencode-mem", "text-embeddings-inference"):
@@ -1227,7 +1237,7 @@ class ErgoRendering(unittest.TestCase):
         self.assertEqual(list(env.values()), old_env)
         self.assertFalse(any(e["name"].startswith("AWS_") for e in old_env))
         self.assertEqual(on["metadata"]["annotations"]["secret.reloader.stakater.com/reload"],
-                         off["metadata"]["annotations"]["secret.reloader.stakater.com/reload"] + ",opencode-ergo")
+                         "opencode-ergo")
 
 
 class PilotRendering(unittest.TestCase):

@@ -18,7 +18,7 @@ Namespace `opencode`. Rendering fails on any other value for these names,
 which prevents accidental production collisions — including fullname helper
 truncation edge cases and production credential overrides. The pilot never
 mounts production secrets (`opencode-zai`, `opencode-kimi`,
-`opencode-minimax`, `opencode-openai-auth`, `opencode-server-auth`), the
+`opencode-minimax`, `opencode-server-auth`), the
 artifact PVC, packaged production agents, skills, MCP configuration, or any
 `auth.json` seed.
 
