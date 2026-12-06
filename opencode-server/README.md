@@ -14,7 +14,7 @@ The chart copies these immutable package inputs into `/home/opencode/.config/ope
 
 - `files/opencode.json` — providers, enabled MCP integrations, default agent, and global OpenCode configuration
 - `files/AGENTS.md` — shared instructions loaded by every agent, including the compact common repository routing floor
-- `files/agents/*.md` — owner-specific primary agents, the generic `terra` execution subagent, model-backed subagents for delegated passes, and specialized read-only SDLC subagents (adversarial code review, cloud architecture design review, DevOps integration and delivery review, QA coverage and documentation adequacy, release readiness, infrastructure security, documentation drafting)
+- `files/agents/*.md` — owner-specific primary agents, the generic `terra` execution subagent, model-backed subagents for delegated passes, and specialized SDLC subagents (software implementation and pre-PR review, cloud architecture design and implementation, DevOps integration and delivery review, QA coverage and documentation adequacy, release readiness, security design/review/remediation, documentation drafting)
 - `files/skills/*/SKILL.md` — specialized operational workflows
 
 The [factory PR reviewer](files/agents/factory-pr-reviewer.md) is a read-only, post-PR design reviewer. Submitters and reviewers use the same [factory design goals](files/skills/factory-design-goals/SKILL.md). The chart packages both files; it does not trigger reviews, report a required check, or grant merge authority.
@@ -33,8 +33,8 @@ The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
 | --- | --- | --- |
 | All ten primaries | `openai/gpt-6.2-sol` | `medium` |
 | `terra` | `openai/gpt-6.1-terra` | `medium` |
-| `cloud-architecture-reviewer`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
-| `adversarial-code-reviewer`, `infra-security-reviewer` | `openai/gpt-6.2-sol` | `high` |
+| `cloud-architect`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
+| `software-engineer`, `security-engineer` | `openai/gpt-6.2-sol` | `high` |
 | `recruiter-resume-reviewer` | `openai/gpt-6.2-sol` | `high` |
 | `luna` | `openai/gpt-6-luna` | `low` |
 | `qa-engineer` | `openai/gpt-6-luna` | `medium` |
@@ -43,6 +43,14 @@ Chart 0.5.19 moves `factory-pr-reviewer` to `zai-coding-plan/glm-5.4` and
 changes `glm` from `high` to `max`, aligning all GLM-backed agents (`glm`,
 `glm-flash`, and `factory-pr-reviewer`) with Z.AI's `max` coding recommendation.
 `glm-flash` was already `max`; no other agent models or variants change.
+
+Chart 0.5.20 renames `cloud-architecture-reviewer` to `cloud-architect`,
+`adversarial-code-reviewer` to `software-engineer`, and
+`infra-security-reviewer` to `security-engineer`. The three specialists now
+combine design/review with scoped implementation: cloud architecture and
+IaC/GitOps, software implementation/debugging/tests, and security
+threat-modeling/remediation. Models and variants are unchanged; the old IDs are
+removed. Historical release notes retain the names used at the time.
 
 Chart 0.5.4 left the Kimi, GLM, and MiniMax workers unchanged. Chart 0.5.5
 updates three Kimi model headers as described below; the 25-agent inventory,
@@ -178,13 +186,13 @@ calls.
 
 The `devops-engineer` subagent is a parent-directed, read-only reviewer for supplied DESIGN proposals and completed CHANGE diffs covering CI, workflows, artifacts, GitOps handoffs, runners, and delivery integration. It uses `openai/gpt-6.2-sol` with the medium variant and denies all native and MCP tools through a wildcard permission deny; it does not implement, dispatch, publish, merge, or mutate live systems.
 
-### Cloud architecture design review
+### Cloud architecture design and implementation
 
-The `cloud-architecture-reviewer` subagent ([`files/agents/cloud-architecture-reviewer.md`](files/agents/cloud-architecture-reviewer.md)) is a supplied-evidence, preimplementation design critic for new cloud services or material changes to service selection, topology, state placement, recovery, scaling, or recurring cost. It uses `openai/gpt-6.2-sol` with the medium variant and denies all native and MCP tools through a wildcard permission deny, so it reviews only the parent-supplied design brief and evidence.
+The `cloud-architect` subagent ([`files/agents/cloud-architect.md`](files/agents/cloud-architect.md)) designs, reviews, and when explicitly delegated implements cloud architecture for new services or material changes to service selection, topology, state placement, recovery, scaling, or recurring cost. It uses `openai/gpt-6.2-sol` with the medium variant. Implementation is limited to the parent-delegated repository and path scope; live mutations still require explicit authorization.
 
-The review is requirements-led and simplicity-biased: it prefers established vendor- or canonical-owner-maintained solutions, challenges unsupported complexity, and no cloud vendor is preferred by default. The five code-capable primary agents (`default`, `makeitwork`, `xnoto`, `career`, `teacher`) route material designs to it with a compact design brief and skip routine changes within an established pattern; the existing pre-pull-request review gates are unchanged, and this design review does not replace them.
+The work is requirements-led and simplicity-biased: it prefers established vendor- or canonical-owner-maintained solutions, challenges unsupported complexity, and no cloud vendor is preferred by default. The five code-capable primary agents (`default`, `makeitwork`, `xnoto`, `career`, `teacher`) route material designs to it with a compact design brief and skip routine changes within an established pattern; the existing pre-pull-request review gates are unchanged, and this design review does not replace them.
 
-`ADVANCE` means the design is reasonable to begin implementing — not approval, authorization, deployment, health, or functional verification. The reviewer does not automatically request a higher variant or a second reviewer, and model comparisons such as Kimi remain deferred with no savings benchmark claimed. CI validates packaging and instruction contracts, not review quality; after a separately approved rollout, a fresh session should verify the agent inventory, tool denial, and representative review cases as described in [Agent instruction architecture](docs/agent-instruction-architecture.md).
+`ADVANCE` means the design is reasonable to begin implementing — not approval, authorization, deployment, health, or functional verification. The architect does not automatically request a higher variant or a second reviewer, and model comparisons such as Kimi remain deferred with no savings benchmark claimed. CI validates packaging and instruction contracts, not review quality; after a separately approved rollout, a fresh session should verify the agent inventory, scoped implementation behavior, and representative review cases as described in [Agent instruction architecture](docs/agent-instruction-architecture.md).
 
 ### Mechanic agent
 
