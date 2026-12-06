@@ -1205,9 +1205,7 @@ class ErgoRendering(unittest.TestCase):
         baseline = json.loads(by_kind(disabled, "ConfigMap")["data"]["opencode.json"])
         config = json.loads(by_kind(enabled, "ConfigMap")["data"]["opencode.json"])
         self.assertEqual(config.pop("enabled_providers"), baseline.pop("enabled_providers") + ["bedrock-ergo"])
-        providers = config.pop("providers")
-        self.assertEqual(set(providers), {"bedrock-ergo"})
-        provider = providers["bedrock-ergo"]
+        provider = config["providers"].pop("bedrock-ergo")
         self.assertEqual(provider["package"], "@opencode/ai/providers/amazon-bedrock")
         self.assertEqual(provider["settings"], {"auth": "sigv4", "region": "us-west-2"})
         self.assertEqual(set(provider["models"]), {"us.amazon.ergo-1.0"})

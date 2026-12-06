@@ -579,9 +579,8 @@ do not retry automatically. Pod replacement discards the files and sessions.
 ## Native image tool on the existing server
 
 Chart `0.5.16` removes the production opt-out. OpenCode only exposes the
-native tool when an image model is available. Only the existing `openai`
-provider is allowed to request approval for image jobs; other image providers
-are denied. Use **Allow once** for a synthetic test. This neither adds models
+native tool when an image model is available. In chart `0.5.16`, the default
+rules allowed only the existing `openai` provider to request approval. Use **Allow once** for a synthetic test. This neither adds models
 to the provider catalog nor changes how the provider authenticates. If the
 connected account exposes no image models, stop without changing credentials.
 
