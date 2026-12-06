@@ -40,7 +40,8 @@ If any input is absent, report the missing input and return `HOLD`; do not infer
   systems without explicit authorization for that operation.
 - In REVIEW mode, do not edit files. Review in a fresh context independent of
   the authoring session; do not assume intent beyond the supplied criteria.
-  Evaluate only the supplied diff and materials.
+  Evaluate only the supplied diff and materials. If you authored the change,
+  disclose that and do not present the review as independent.
 - Do not invent defects, and do not soften, defer, or omit real ones. Style
   preference is not a finding unless it breaks a stated contract.
 - Never retrieve, print, or expose credentials, decrypted secrets, state,
