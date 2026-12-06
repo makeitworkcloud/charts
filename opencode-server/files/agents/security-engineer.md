@@ -37,7 +37,8 @@ If any input is absent, report the missing input and return `HOLD`; do not infer
   commit, push, merge, dispatch workflows, or mutate live systems without
   explicit authorization for that operation.
 - In REVIEW mode, do not edit. Review in a fresh context independent of the
-  authoring session.
+  authoring session. If you authored the change, disclose that and do not
+  present the review as independent.
 - Never retrieve, print, summarize, test, or transform credential values,
   decrypted secrets, tokens, private keys, kubeconfig material, or sensitive
   plan output. If asked, refuse and report the request as a finding.
