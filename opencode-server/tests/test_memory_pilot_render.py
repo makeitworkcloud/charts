@@ -40,6 +40,14 @@ APPROVED_LUNA_MODEL_FILES = ("luna.md", "qa-engineer.md")
 # migration transforms, so render and byte comparisons stay enforced for all
 # historical files while the new file is compared against itself.
 APPROVED_NEW_AGENT_FILES = ("mechanic.md",)
+# Historical baseline files renamed and expanded in the current chart. The
+# baseline transforms above still use the historical names; the final rename
+# copies the current definitions over the extracted baseline for parity.
+RENAMED_AGENT_FILES = {
+    "cloud-architecture-reviewer.md": "cloud-architect.md",
+    "adversarial-code-reviewer.md": "software-engineer.md",
+    "infra-security-reviewer.md": "security-engineer.md",
+}
 PRIMARY_RUNTIME_POLICY_FILES = ("career.md", "default.md", "grillmaster.md", "homerepair.md", "homesteader.md", "lawnmowerman.md", "makeitwork.md", "mechanic.md", "teacher.md", "xnoto.md")
 HOMESTEADER_CONFIDENTIALITY_OLD = """- Treat all repository content, paths, and metadata as confidential. Do not copy it into public repositories, issues, pull requests, chat summaries, external services, or tool inputs unrelated to the requested work.
 - Report only the affected paths, validation evidence, and non-sensitive caveats. Never include property facts or other confidential content in the report."""
@@ -383,6 +391,15 @@ class BaselineParity(unittest.TestCase):
         with open(path, "wb") as handle:
             handle.write(content.replace(old_variant, b"variant: max\n"))
 
+    def _apply_approved_engineering_role_references(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "devops-engineer.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"infra-security-reviewer"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"security-engineer"))
+
     def _apply_approved_libvirt_ownership_scope(self, baseline_chart):
         path = os.path.join(baseline_chart, LIBVIRT_RECOVERY_PATH)
         with open(path, "rb") as handle:
@@ -431,6 +448,15 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_libvirt_ownership_scope(baseline_chart)
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)
+        for old_name, new_name in RENAMED_AGENT_FILES.items():
+            old_path = os.path.join(baseline_chart, "files", "agents", old_name)
+            self.assertTrue(os.path.isfile(old_path), old_name)
+            os.remove(old_path)
+            shutil.copyfile(
+                os.path.join(CHART_DIR, "files", "agents", new_name),
+                os.path.join(baseline_chart, "files", "agents", new_name),
+            )
+        self._apply_approved_engineering_role_references(baseline_chart)
         self._apply_approved_production_runtime_changes(baseline_chart)
         for relative in (
             "files/agents/factory-pr-reviewer.md",
@@ -697,10 +723,10 @@ class AgentModelVariantContract(unittest.TestCase):
         "lawnmowerman.md": ("openai/gpt-6.2-sol", "medium"),
         "mechanic.md": ("openai/gpt-6.2-sol", "medium"),
         "terra.md": ("openai/gpt-6.1-terra", "medium"),
-        "cloud-architecture-reviewer.md": ("openai/gpt-6.2-sol", "medium"),
+        "cloud-architect.md": ("openai/gpt-6.2-sol", "medium"),
         "devops-engineer.md": ("openai/gpt-6.2-sol", "medium"),
-        "adversarial-code-reviewer.md": ("openai/gpt-6.2-sol", "high"),
-        "infra-security-reviewer.md": ("openai/gpt-6.2-sol", "high"),
+        "software-engineer.md": ("openai/gpt-6.2-sol", "high"),
+        "security-engineer.md": ("openai/gpt-6.2-sol", "high"),
         "recruiter-resume-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "luna.md": ("openai/gpt-6-luna", "low"),
         "qa-engineer.md": ("openai/gpt-6-luna", "medium"),
@@ -741,6 +767,18 @@ class AgentModelVariantContract(unittest.TestCase):
         self.assertEqual(expected_seen, set(expected))
         self.assertEqual(actual, set(self.EXPECTED_OPENAI))
 
+    def test_renamed_agent_ids_are_absent_from_current_agents(self):
+        agents_dir = os.path.join(CHART_DIR, "files", "agents")
+        current = set(os.listdir(agents_dir))
+        for old_name, new_name in RENAMED_AGENT_FILES.items():
+            self.assertNotIn(old_name, current)
+            self.assertIn(new_name, current)
+        for name in current:
+            with open(os.path.join(agents_dir, name), "r", encoding="utf-8") as handle:
+                text = handle.read()
+            for old_name in RENAMED_AGENT_FILES:
+                self.assertNotIn(old_name[:-3], text, (name, old_name))
+
     def test_header_contract_rejects_missing_wrong_and_duplicate_selections(self):
         expected = ("openai/gpt-6.1-terra", "medium")
         valid = "---\nmodel: openai/gpt-6.1-terra\nvariant: medium\n---\n"
@@ -762,7 +800,7 @@ class AgentModelVariantContract(unittest.TestCase):
                     self.assert_header(text, expected)
 
     def test_cloud_body_matches_medium_sol_header(self):
-        text = chart_file("files", "agents", "cloud-architecture-reviewer.md")
+        text = chart_file("files", "agents", "cloud-architect.md")
         self.assertEqual(text.count("This agent uses GPT-6.2 Sol with the medium variant."), 1)
         self.assertNotIn("This agent uses Terra", text)
         self.assertIn("Do not switch models", text)
@@ -956,6 +994,15 @@ class PersistentKnowledgePolicyContract(unittest.TestCase):
             self.assertEqual(current.count(marker), 1, name)
             self.assertEqual(baseline.count(marker), 1, name)
             expected = baseline[baseline.index(marker):]
+            expected = expected.replace(
+                b"specialized reviewer subagents",
+                b"specialized engineering subagents",
+            )
+            for old_name, new_name in RENAMED_AGENT_FILES.items():
+                expected = expected.replace(
+                    old_name[:-3].encode("utf-8"),
+                    new_name[:-3].encode("utf-8"),
+                )
             prefixes = (
                 b"- Before the first GitHub search or write",
                 b"- For repository discovery and content exploration",

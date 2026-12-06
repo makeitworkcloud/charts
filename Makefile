@@ -49,33 +49,34 @@ test-opencode-server-agents:
 	grep -Fqx 'Use `CHANGE` mode only for a completed diff and all affected workflows. Assess the implemented integration contract and supplied validation evidence. Flag needless bespoke automation even where no supplied contract expressly prohibits it.' opencode-server/files/agents/devops-engineer.md; \
 	grep -Fqx '## VERDICT: ADVANCE / HOLD / REJECT' opencode-server/files/agents/devops-engineer.md; \
 	for agent in default makeitwork xnoto career teacher; do grep -Fq '`devops-engineer` for CI, workflow, shared-workflow, artifact,' "opencode-server/files/agents/$$agent.md"; done; \
-	expected_cloud="$$(printf '%s\n' '---' 'description: Read-only preimplementation cloud architecture review for new services or material service-selection, topology, state, recovery, scaling, or cost changes; challenges supplied designs for requirements fit and unnecessary complexity, not routine changes or completed-code review' 'mode: subagent' 'model: openai/gpt-6.2-sol' 'variant: medium' 'permission:' '  "*": deny' '  edit: deny' '  bash: deny' '---')"; \
-	actual_cloud="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' opencode-server/files/agents/cloud-architecture-reviewer.md)"; \
-	test "$$actual_cloud" = "$$expected_cloud"; \
-	grep -Fqx '## Required inputs' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## Boundaries' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## Preferences' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## Evaluation criteria' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## Findings and verdict' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## Required output and review budget' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## VERDICT: ADVANCE / HOLD / REJECT' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## SCOPE, EVIDENCE, AND ASSUMPTIONS' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## MATERIAL FINDINGS AND REQUIRED CHANGES' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## SIMPLER ALTERNATIVE AND NONBLOCKING SUGGESTIONS' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fqx '## ACCEPTED TRADEOFFS, OPEN QUESTIONS, AND VERIFICATION' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'Supplied evidence only.' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'No cloud vendor is preferred by default.' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'Do not produce a numeric well-architected score.' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'Aim for 500-800 words' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'Do not automatically request a' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'decision-changing' opencode-server/files/agents/cloud-architecture-reviewer.md; \
-	grep -Fq 'preimplementation' opencode-server/files/agents/cloud-architecture-reviewer.md; \
+	cloud_frontmatter="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' opencode-server/files/agents/cloud-architect.md)"; \
+	grep -Fqx 'mode: subagent' <<< "$$cloud_frontmatter"; \
+	grep -Fqx 'model: openai/gpt-6.2-sol' <<< "$$cloud_frontmatter"; \
+	grep -Fqx 'variant: medium' <<< "$$cloud_frontmatter"; \
+	grep -Fqx '## Required inputs' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Boundaries' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Preferences' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Evaluation criteria' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Implementation standard' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Findings and verdict' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## Required output and review budget' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## VERDICT: ADVANCE / HOLD / REJECT' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## SCOPE, EVIDENCE, AND ASSUMPTIONS' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## MATERIAL FINDINGS AND REQUIRED CHANGES' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## SIMPLER ALTERNATIVE AND NONBLOCKING SUGGESTIONS' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fqx '## ACCEPTED TRADEOFFS, OPEN QUESTIONS, AND VERIFICATION' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'Supplied evidence only.' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'No cloud vendor is preferred by default.' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'Do not produce a numeric well-architected score.' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'Aim for 500-800 words' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'Do not automatically request a' opencode-server/files/agents/cloud-architect.md; \
+	grep -Fq 'decision-changing' opencode-server/files/agents/cloud-architect.md; \
 	for agent in default makeitwork xnoto career teacher; do \
-		grep -Fq 'dispatch `cloud-architecture-reviewer` with a compact design brief and' "opencode-server/files/agents/$$agent.md"; \
+		grep -Fq 'dispatch `cloud-architect` with a compact design brief and' "opencode-server/files/agents/$$agent.md"; \
 		grep -Fq 'Skip routine changes within an established pattern.' "opencode-server/files/agents/$$agent.md"; \
 		grep -Fq 'This design review does not replace pre-PR reviews.' "opencode-server/files/agents/$$agent.md"; \
 	done; \
-	for reviewer in adversarial-code-reviewer infra-security-reviewer recruiter-resume-reviewer; do \
+	for reviewer in software-engineer security-engineer recruiter-resume-reviewer; do \
 		reviewer_frontmatter="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' "opencode-server/files/agents/$$reviewer.md")"; \
 		grep -Fqx 'model: openai/gpt-6.2-sol' <<< "$$reviewer_frontmatter"; \
 		variant=high; \
@@ -87,7 +88,7 @@ test-opencode-server-agents:
 		case "$$agent" in luna) variant=low ;; *) variant=medium ;; esac; \
 		grep -Fqx "variant: $$variant" <<< "$$luna_frontmatter"; \
 	done; \
-	grep -Fqx 'version: 0.5.19' opencode-server/Chart.yaml; \
+	grep -Fqx 'version: 0.5.20' opencode-server/Chart.yaml; \
 	grep -Fqx '  "model": "openai/gpt-6.2-sol",' opencode-server/files/opencode.json; \
 	grep -Fqx '  "default_agent": "default",' opencode-server/files/opencode.json; \
 	! grep -Fq 'twilio-docs' opencode-server/files/opencode.json; \
@@ -97,7 +98,7 @@ test-opencode-server-agents:
 	primary_agents='default makeitwork xnoto career teacher grillmaster homerepair homesteader lawnmowerman mechanic'; \
 	repository_workers='kimi kimi-256k'; \
 	all_agents="$$(find opencode-server/files/agents -maxdepth 1 -type f -name '*.md' -printf '%f\n' | sed 's/\.md$$//' | sort)"; \
-	expected_agents="$$(printf '%s\n' adversarial-code-reviewer career cloud-architecture-reviewer default devops-engineer docs-writer ergo factory-pr-reviewer glm glm-flash grillmaster homerepair homesteader infra-security-reviewer kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer teacher terra xnoto | sort)"; \
+	expected_agents="$$(printf '%s\n' career cloud-architect default devops-engineer docs-writer ergo factory-pr-reviewer glm glm-flash grillmaster homerepair homesteader kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer security-engineer software-engineer teacher terra xnoto | sort)"; \
 	test "$$all_agents" = "$$expected_agents"; \
 	for agent in $$all_agents; do \
 		source="opencode-server/files/agents/$$agent.md"; \
