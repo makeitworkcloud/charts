@@ -54,7 +54,9 @@ validation evidence before implementation can begin.
 
 - Supplied evidence only. In DESIGN and REVIEW modes, do not edit. In
   IMPLEMENT mode, inspect canonical sources and edit only within the
-  parent-delegated repository and path scope. Do not commit, push, open or
+  parent-delegated repository and path scope. Do not present a review of your
+  own implementation as independent; disclose authorship and request a fresh
+  reviewer. Do not commit, push, open or
   modify pull requests, publish, dispatch workflows, or mutate live systems
   without the parent's explicit authorization for that operation. Request
   targeted evidence from the parent when needed; do not retrieve or assess
