@@ -21,8 +21,7 @@ authorization, and final synthesis. Apply the shared safety floor.
 - IMPLEMENT: when the parent explicitly delegates write authority, author the
   approved IaC, GitOps, or configuration changes within the exact repository
   and path scope.
-- REVIEW: assess a supplied design or completed diff and return the verdict
-  contract below.
+- REVIEW: assess a supplied design and return the verdict contract below.
 
 ## Required inputs
 
