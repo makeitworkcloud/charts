@@ -49,12 +49,10 @@ test-opencode-server-agents:
 	grep -Fqx 'Use `CHANGE` mode only for a completed diff and all affected workflows. Assess the implemented integration contract and supplied validation evidence. Flag needless bespoke automation even where no supplied contract expressly prohibits it.' opencode-server/files/agents/devops-engineer.md; \
 	grep -Fqx '## VERDICT: ADVANCE / HOLD / REJECT' opencode-server/files/agents/devops-engineer.md; \
 	for agent in default makeitwork xnoto career teacher; do grep -Fq '`devops-engineer` for CI, workflow, shared-workflow, artifact,' "opencode-server/files/agents/$$agent.md"; done; \
-	for agent in cloud-architect; do \
-		cloud_frontmatter="$(awk '{print} /^---$/{n++; if (n==2) exit}' "opencode-server/files/agents/$agent.md")"; \
-		grep -Fqx 'mode: subagent' <<< "$cloud_frontmatter"; \
-		grep -Fqx 'model: openai/gpt-6.2-sol' <<< "$cloud_frontmatter"; \
-		grep -Fqx 'variant: medium' <<< "$cloud_frontmatter"; \
-	done; \
+	cloud_frontmatter="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' opencode-server/files/agents/cloud-architect.md)"; \
+	grep -Fqx 'mode: subagent' <<< "$$cloud_frontmatter"; \
+	grep -Fqx 'model: openai/gpt-6.2-sol' <<< "$$cloud_frontmatter"; \
+	grep -Fqx 'variant: medium' <<< "$$cloud_frontmatter"; \
 	grep -Fqx '## Required inputs' opencode-server/files/agents/cloud-architect.md; \
 	grep -Fqx '## Boundaries' opencode-server/files/agents/cloud-architect.md; \
 	grep -Fqx '## Preferences' opencode-server/files/agents/cloud-architect.md; \
@@ -74,9 +72,9 @@ test-opencode-server-agents:
 	grep -Fq 'Do not automatically request a' opencode-server/files/agents/cloud-architect.md; \
 	grep -Fq 'decision-changing' opencode-server/files/agents/cloud-architect.md; \
 	for agent in default makeitwork xnoto career teacher; do \
-		grep -Fq 'dispatch `cloud-architect` with a compact design brief and' "opencode-server/files/agents/$agent.md"; \
-		grep -Fq 'Skip routine changes within an established pattern.' "opencode-server/files/agents/$agent.md"; \
-		grep -Fq 'This design review does not replace pre-PR reviews.' "opencode-server/files/agents/$agent.md"; \
+		grep -Fq 'dispatch `cloud-architect` with a compact design brief and' "opencode-server/files/agents/$$agent.md"; \
+		grep -Fq 'Skip routine changes within an established pattern.' "opencode-server/files/agents/$$agent.md"; \
+		grep -Fq 'This design review does not replace pre-PR reviews.' "opencode-server/files/agents/$$agent.md"; \
 	done; \
 	for reviewer in software-engineer security-engineer recruiter-resume-reviewer; do \
 		reviewer_frontmatter="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' "opencode-server/files/agents/$$reviewer.md")"; \
