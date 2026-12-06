@@ -4,13 +4,16 @@
   "default_agent": "default",
   "permissions": [
     {"action": "generate_image", "resource": "*", "effect": "deny"},
-    {"action": "generate_image", "resource": "openai/*", "effect": "ask"}
+    {"action": "generate_image", "resource": "openai/*", "effect": "ask"},
+    {"action": "generate_image", "resource": "minimax-images/MiniMax-H3-Image", "effect": "ask"}
   ],
   "agent": {
     "build": {"disable": true},
     "plan": {"disable": true}
   },
-  "enabled_providers": ["kimi-code-plan-cn", "minimax-coding-plan", "openai", "zai-coding-plan"],
+  "enabled_providers": ["kimi-code-plan-cn", "minimax-coding-plan", "minimax-images", "openai", "zai-coding-plan"],
+  "providers": {"minimax-images": {"package": "@opencode/ai/providers/openai-compatible/images", "settings": {"baseURL": "https://api.minimax.io/v1", "apiKey": "{env:MINIMAX_API_KEY}"}, "models": {"MiniMax-H3-Image": {"type": "image", "capabilities": {"input": ["text", "image"], "output": ["image"]}}}}},
+  "experimental": {"image_generate": {"model": "minimax-images/MiniMax-H3-Image"}},
   "provider": {"kimi-code-plan-cn": {"options": {"apiKey": "{env:KIMI_API_KEY}"}}},
   "permission": {
     "external_directory": {"/artifacts/*": "allow", "/repos/*": "allow"},

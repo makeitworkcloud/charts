@@ -579,8 +579,16 @@ do not retry automatically. Pod replacement discards the files and sessions.
 ## Native image tool on the existing server
 
 Chart `0.5.16` removes the production opt-out. OpenCode only exposes the
-native tool when an image model is available. Only the existing `openai`
-provider is allowed to request approval for image jobs; other image providers
-are denied. Use **Allow once** for a synthetic test. This neither adds models
+native tool when an image model is available. In chart `0.5.16`, the default
+rules allowed only the existing `openai` provider to request approval. Use **Allow once** for a synthetic test. This neither adds models
 to the provider catalog nor changes how the provider authenticates. If the
 connected account exposes no image models, stop without changing credentials.
+
+### MiniMax H3 Image
+
+Chart `0.5.17` adds an independent `minimax-images/MiniMax-H3-Image` route
+through the bundled OpenAI-compatible Images adapter. It uses the existing
+`MINIMAX_API_KEY` reference; the coding-plan chat provider is unchanged. Use
+**Allow once** on the exact MiniMax model. Test a synthetic server-staged edit
+before testing whether a normal browser attachment can be edited and reused.
+Account entitlement and request compatibility are not established by render CI.

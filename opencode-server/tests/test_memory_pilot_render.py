@@ -302,8 +302,16 @@ class BaselineParity(unittest.TestCase):
         config = config.replace(default_agent, default_agent + (
             b'  "permissions": [\n'
             b'    {"action": "generate_image", "resource": "*", "effect": "deny"},\n'
-            b'    {"action": "generate_image", "resource": "openai/*", "effect": "ask"}\n'
+            b'    {"action": "generate_image", "resource": "openai/*", "effect": "ask"},\n'
+            b'    {"action": "generate_image", "resource": "minimax-images/MiniMax-H3-Image", "effect": "ask"}\n'
             b'  ],\n'
+        ))
+        enabled = b'  "enabled_providers": ["kimi-code-plan-cn", "minimax-coding-plan", "openai", "zai-coding-plan"],\n'
+        self.assertEqual(config.count(enabled), 1)
+        config = config.replace(enabled, (
+            b'  "enabled_providers": ["kimi-code-plan-cn", "minimax-coding-plan", "minimax-images", "openai", "zai-coding-plan"],\n'
+            b'  "providers": {"minimax-images": {"package": "@opencode/ai/providers/openai-compatible/images", "settings": {"baseURL": "https://api.minimax.io/v1", "apiKey": "{env:MINIMAX_API_KEY}"}, "models": {"MiniMax-H3-Image": {"type": "image", "capabilities": {"input": ["text", "image"], "output": ["image"]}}}}},\n'
+            b'  "experimental": {"image_generate": {"model": "minimax-images/MiniMax-H3-Image"}},\n'
         ))
         with open(config_path, "wb") as handle:
             handle.write(config)
@@ -1149,7 +1157,7 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(cfg["default_agent"], "default")
         for agent in ("build", "plan"):
             self.assertTrue(cfg["agent"][agent]["disable"], agent)
-        self.assertEqual(cfg["enabled_providers"], ["kimi-code-plan-cn", "minimax-coding-plan", "openai", "zai-coding-plan"])
+        self.assertEqual(cfg["enabled_providers"], ["kimi-code-plan-cn", "minimax-coding-plan", "minimax-images", "openai", "zai-coding-plan"])
         self.assertEqual(cfg["provider"], {"kimi-code-plan-cn": {"options": {"apiKey": "{env:KIMI_API_KEY}"}}})
         self.assertNotIn("kimi-for-coding", cfg["provider"])
         self.assertNotIn("kimi-for-coding", json.dumps(cfg))
@@ -1197,9 +1205,7 @@ class ErgoRendering(unittest.TestCase):
         baseline = json.loads(by_kind(disabled, "ConfigMap")["data"]["opencode.json"])
         config = json.loads(by_kind(enabled, "ConfigMap")["data"]["opencode.json"])
         self.assertEqual(config.pop("enabled_providers"), baseline.pop("enabled_providers") + ["bedrock-ergo"])
-        providers = config.pop("providers")
-        self.assertEqual(set(providers), {"bedrock-ergo"})
-        provider = providers["bedrock-ergo"]
+        provider = config["providers"].pop("bedrock-ergo")
         self.assertEqual(provider["package"], "@opencode/ai/providers/amazon-bedrock")
         self.assertEqual(provider["settings"], {"auth": "sigv4", "region": "us-west-2"})
         self.assertEqual(set(provider["models"]), {"us.amazon.ergo-1.0"})
