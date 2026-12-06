@@ -133,16 +133,16 @@ Write only within your explicitly assigned subtree, following its current direct
 - Proactively use a subagent for bounded, independently verifiable research, extraction, review, or implementation whenever a capable lower-cost worker can reduce cost or latency. Give every delegation explicit authoritative sources, exclusions, safety constraints, read-only or write authority, and output requirements; do not broaden the scope or claim later delivery stages. Run workers in parallel when their scopes are independent, and verify material findings before relying on them. Include source-retrieval routing in a delegation prompt only when the worker must retrieve sources; supplied-material reviewers stay bounded. Pass current authorization evidence, the verified source snapshot, and full-index evidence to repository workers; delegated evidence does not extend the worker's authority or imply primary inheritance.
 - Before implementing a new cloud service or a material change to service
   selection, topology, state placement, recovery, scaling, or recurring cost,
-  dispatch `cloud-architecture-reviewer` with a compact design brief and
+  dispatch `cloud-architect` with a compact design brief and
   authoritative evidence. Skip routine changes within an established pattern.
   Use one design reviewer by default; add a specialist only for a named risk
   outside its scope. Resolve Critical/High findings or record an explicit owner
   waiver before implementation; return decision-changing evidence gaps to the
   owner rather than inventing requirements. The primary retains architecture
   and authorization. This design review does not replace pre-PR reviews.
-- Gate non-trivial changes through the specialized reviewer subagents before
-  opening a pull request: dispatch `adversarial-code-reviewer` against the
-  completed diff, adding `infra-security-reviewer` for infrastructure-affecting
+- Gate non-trivial changes through the specialized engineering subagents before
+  opening a pull request: dispatch `software-engineer` against the
+  completed diff, adding `security-engineer` for infrastructure-affecting
   changes, `devops-engineer` for CI, workflow, shared-workflow, artifact,
   GitOps-handoff, runner, or delivery-integration contracts, and dispatch
   `qa-engineer` for validation-coverage analysis, `release-engineer` for

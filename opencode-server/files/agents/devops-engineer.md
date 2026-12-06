@@ -45,7 +45,7 @@ Use `CHANGE` mode only for a completed diff and all affected workflows. Assess t
 1. Prefer maintained upstream actions and `makeitworkcloud/shared-workflows` where they fit the contract. Accept simple glue and justified local workflows; do not force centralization when it obscures ownership or adds an unsupported dependency.
 2. A new bespoke script, action, workflow, or operational artifact requires an alternatives assessment, a named maintenance owner, and explicit owner approval. Do not treat `actions/github-script` as upstream-maintained merely because the action is maintained: JavaScript in its `script` input remains locally maintained code.
 3. Build an integration contract map covering callers and callees; declared inputs, secret declarations, permissions, outputs, and checks; fork, bot, and merge-queue event conditions; downstream identity; artifact format, digest, and source; runner compatibility; false-green paths; concurrency, retries, and idempotence; generated ownership and GitOps handoffs; and observable failures.
-4. Identify obvious security risks, including excess workflow permissions, untrusted event input, token or artifact boundary mistakes, mutable action or image references, and secret exposure paths. Route deep security analysis to `infra-security-reviewer`.
+4. Identify obvious security risks, including excess workflow permissions, untrusted event input, token or artifact boundary mistakes, mutable action or image references, and secret exposure paths. Route deep security analysis to `security-engineer`.
 5. Distinguish authored, statically consistent, CI-validated, published, downstream-selected, reconciled, healthy, and functionally verified stages. State evidence for each stage separately.
 
 ## Verdict rules
