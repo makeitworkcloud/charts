@@ -11,7 +11,6 @@ persistence:
 secrets:
   kimi: opencode-kimi
   minimax: opencode-minimax
-  openaiAuth: opencode-openai-auth
   serverAuth: opencode-server-auth
   zai: opencode-zai
 
