@@ -371,6 +371,18 @@ class BaselineParity(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(content.replace(old, new))
 
+    def _apply_approved_glm_max_effort(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "glm.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old_description = b"currently configured at high reasoning effort"
+        self.assertEqual(content.count(old_description), 1, path)
+        content = content.replace(old_description, b"currently configured at maximum reasoning effort")
+        old_variant = b"variant: high\n"
+        self.assertEqual(content.count(old_variant), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old_variant, b"variant: max\n"))
+
     def _apply_approved_libvirt_ownership_scope(self, baseline_chart):
         path = os.path.join(baseline_chart, LIBVIRT_RECOVERY_PATH)
         with open(path, "rb") as handle:
@@ -415,6 +427,7 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_sol_refresh(baseline_chart)
         self._apply_approved_minimax_refresh(baseline_chart)
         self._apply_approved_glm_refresh(baseline_chart)
+        self._apply_approved_glm_max_effort(baseline_chart)
         self._apply_approved_libvirt_ownership_scope(baseline_chart)
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)
@@ -671,8 +684,8 @@ class PrimaryModelContract(unittest.TestCase):
         self.assertEqual(actual, expected)
 
 
-class OpenAIModelVariantContract(unittest.TestCase):
-    EXPECTED = {
+class AgentModelVariantContract(unittest.TestCase):
+    EXPECTED_OPENAI = {
         "default.md": ("openai/gpt-6.2-sol", "medium"),
         "makeitwork.md": ("openai/gpt-6.2-sol", "medium"),
         "xnoto.md": ("openai/gpt-6.2-sol", "medium"),
@@ -686,12 +699,16 @@ class OpenAIModelVariantContract(unittest.TestCase):
         "terra.md": ("openai/gpt-6.1-terra", "medium"),
         "cloud-architecture-reviewer.md": ("openai/gpt-6.2-sol", "medium"),
         "devops-engineer.md": ("openai/gpt-6.2-sol", "medium"),
-        "factory-pr-reviewer.md": ("openai/gpt-6.2-sol", "medium"),
         "adversarial-code-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "infra-security-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "recruiter-resume-reviewer.md": ("openai/gpt-6.2-sol", "high"),
         "luna.md": ("openai/gpt-6-luna", "low"),
         "qa-engineer.md": ("openai/gpt-6-luna", "medium"),
+    }
+    OTHER_EXPECTED = {
+        "factory-pr-reviewer.md": ("zai-coding-plan/glm-5.4", "max"),
+        "glm-flash.md": ("zai-coding-plan/glm-5.3-flash", "max"),
+        "glm.md": ("zai-coding-plan/glm-5.4", "max"),
     }
 
     def assert_header(self, text, expected):
@@ -704,8 +721,10 @@ class OpenAIModelVariantContract(unittest.TestCase):
         self.assertEqual((header.get("model"), header.get("variant")), expected)
         return header
 
-    def test_source_and_rendered_openai_headers_match_exact_matrix(self):
+    def test_source_and_rendered_headers_match_exact_matrix(self):
         data = by_kind(render_docs(["--set", "ergo.enabled=false"]), "ConfigMap")["data"]
+        expected = self.EXPECTED_OPENAI | self.OTHER_EXPECTED
+        expected_seen = set()
         actual = set()
         for path in sorted(glob.glob(os.path.join(CHART_DIR, "files", "agents", "*.md"))):
             name = os.path.basename(path)
@@ -714,11 +733,13 @@ class OpenAIModelVariantContract(unittest.TestCase):
             header = yaml.safe_load(text.split("---\n", 2)[1])
             if str(header.get("model", "")).startswith("openai/"):
                 actual.add(name)
-            if name in self.EXPECTED:
+            if name in expected:
+                expected_seen.add(name)
                 with self.subTest(agent=name):
-                    self.assert_header(text, self.EXPECTED[name])
-                    self.assert_header(data[name] + "\n", self.EXPECTED[name])
-        self.assertEqual(actual, set(self.EXPECTED))
+                    self.assert_header(text, expected[name])
+                    self.assert_header(data[name] + "\n", expected[name])
+        self.assertEqual(expected_seen, set(expected))
+        self.assertEqual(actual, set(self.EXPECTED_OPENAI))
 
     def test_header_contract_rejects_missing_wrong_and_duplicate_selections(self):
         expected = ("openai/gpt-6.1-terra", "medium")

@@ -1,8 +1,8 @@
 ---
 description: Independent read-only software design review of an existing pull request against the supplied factory design rubric; does not author changes or authorize merges
 mode: subagent
-model: openai/gpt-6.2-sol
-variant: medium
+model: zai-coding-plan/glm-5.4
+variant: max
 permission:
   "*": deny
   edit: deny

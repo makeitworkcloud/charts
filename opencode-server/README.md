@@ -39,6 +39,11 @@ The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
 | `luna` | `openai/gpt-6-luna` | `low` |
 | `qa-engineer` | `openai/gpt-6-luna` | `medium` |
 
+Chart 0.5.19 moves `factory-pr-reviewer` to `zai-coding-plan/glm-5.4` and
+changes `glm` from `high` to `max`, aligning all GLM-backed agents (`glm`,
+`glm-flash`, and `factory-pr-reviewer`) with Z.AI's `max` coding recommendation.
+`glm-flash` was already `max`; no other agent models or variants change.
+
 Chart 0.5.4 left the Kimi, GLM, and MiniMax workers unchanged. Chart 0.5.5
 updates three Kimi model headers as described below; the 25-agent inventory,
 permissions, MCPs, provider wiring, image, and opt-in pilot remain unchanged.
