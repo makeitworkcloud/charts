@@ -17,7 +17,7 @@ CHART_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 REPO_ROOT = os.path.abspath(os.path.join(CHART_DIR, ".."))
 BASELINE_SHA = "32a6b91cc3a881b861bdac087655c3935bb15454"
 PRIMARY_POLICY_BASELINE_SHA = "2f5d497c72763d38fe9e7cfdabab1eabec6264a9"
-PROD_IMAGE = "ghcr.io/anomalyco/opencode:2.0.22@sha256:11f2b6c96d380867387fbee390c06cb47efffd9fdc37009b4cd40795b45dad19"
+PROD_IMAGE = "ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a"
 # The opt-in memory pilot stays on the historical v1 image independently of
 # the production pin.
 PILOT_IMAGE = "ghcr.io/anomalyco/opencode:1.18.29@sha256:ecc3bf96ee55dad226d9cde50d79aaa8a1215c47860c0fcdc71570461bf438b8"
@@ -25,7 +25,7 @@ PILOT_IMAGE = "ghcr.io/anomalyco/opencode:1.18.29@sha256:ecc3bf96ee55dad226d9cde
 # baseline before parity rendering. Each transform asserts the exact old bytes
 # occur exactly once and replaces only those bytes.
 BASELINE_IMAGE_TAG = "1.18.29@sha256:ecc3bf96ee55dad226d9cde50d79aaa8a1215c47860c0fcdc71570461bf438b8"
-CURRENT_IMAGE_TAG = "2.0.22@sha256:11f2b6c96d380867387fbee390c06cb47efffd9fdc37009b4cd40795b45dad19"
+CURRENT_IMAGE_TAG = "2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a"
 EMBEDDING_MODEL = "Xenova/nomic-embed-text-v1"
 PILOT_FULLNAME = "opencode-memory-pilot"
 PILOT_CLAIM = "opencode-memory-pilot-home"
@@ -294,6 +294,14 @@ class BaselineParity(unittest.TestCase):
                 handle.write(content)
 
     def _apply_approved_production_runtime_changes(self, baseline_chart):
+        config_path = os.path.join(baseline_chart, "files", "opencode.json")
+        with open(config_path, "rb") as handle:
+            config = handle.read()
+        default_agent = b'  "default_agent": "default",\n'
+        self.assertEqual(config.count(default_agent), 1)
+        config = config.replace(default_agent, default_agent + b'  "experimental": {"image_generate": false},\n')
+        with open(config_path, "wb") as handle:
+            handle.write(config)
         values_path = os.path.join(baseline_chart, "values.yaml")
         with open(values_path, "rb") as handle:
             content = handle.read()

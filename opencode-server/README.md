@@ -460,7 +460,7 @@ selection keys and extra Kimi agents. No blanket subagent copy
 or baseline rebase is permitted.
 
 The four production-runtime transforms remain the image tag `1.18.29` to the
-pinned `2.0.22`, `web` to `serve` args, single-replica `Recreate`, and
+pinned `2.4.5`, `web` to `serve` args, single-replica `Recreate`, and
 `OPENCODE_DB=opencode.db`; the independently pinned v1 pilot is unchanged.
 These production configuration changes alter the checksum and can replace the
 production pod after GitOps selection even with the pilot disabled. See
@@ -555,8 +555,10 @@ Static CI checks protocol/scope wording, render parity, and archive packaging; i
 experimental native image tool. It requires release name and namespace
 `opencode-image-pilot` and cannot be combined with the memory pilot. It
 uses stock OpenCode 2.4.5, pod-local disposable storage, and no production
-config, OAuth, MCP servers, PVCs, Service, or public route. Existing render
-modes and their images are unchanged.
+config, OAuth, MCP servers, PVCs, Service, or public route. Production
+storage and credential wiring are unchanged. Chart `0.5.15` also upgrades
+production to OpenCode `2.4.5` with native image generation disabled in
+its base configuration.
 
 Activation requires separate approval and cluster-owned Secrets in the pilot
 namespace: `opencode-image-pilot-server-auth` (`password`) and

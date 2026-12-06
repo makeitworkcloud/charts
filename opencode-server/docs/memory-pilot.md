@@ -160,7 +160,7 @@ selection keys and extra Kimi agents. No blanket subagent copy
 or baseline rebase is permitted.
 
 The four production-runtime transforms remain the image tag `1.18.29` to the
-pinned `2.0.22`, `web` to `serve` args, single-replica `Recreate`, and
+pinned `2.4.5`, `web` to `serve` args, single-replica `Recreate`, and
 `OPENCODE_DB=opencode.db`; the independently pinned v1 pilot is unchanged.
 These production configuration changes alter the checksum and can replace the
 production pod after GitOps selection even with the pilot disabled. See
