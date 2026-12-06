@@ -17,7 +17,7 @@ CHART_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 REPO_ROOT = os.path.abspath(os.path.join(CHART_DIR, ".."))
 BASELINE_SHA = "32a6b91cc3a881b861bdac087655c3935bb15454"
 PRIMARY_POLICY_BASELINE_SHA = "2f5d497c72763d38fe9e7cfdabab1eabec6264a9"
-PROD_IMAGE = "ghcr.io/anomalyco/opencode:2.0.22@sha256:11f2b6c96d380867387fbee390c06cb47efffd9fdc37009b4cd40795b45dad19"
+PROD_IMAGE = "ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a"
 # The opt-in memory pilot stays on the historical v1 image independently of
 # the production pin.
 PILOT_IMAGE = "ghcr.io/anomalyco/opencode:1.18.29@sha256:ecc3bf96ee55dad226d9cde50d79aaa8a1215c47860c0fcdc71570461bf438b8"
@@ -25,7 +25,7 @@ PILOT_IMAGE = "ghcr.io/anomalyco/opencode:1.18.29@sha256:ecc3bf96ee55dad226d9cde
 # baseline before parity rendering. Each transform asserts the exact old bytes
 # occur exactly once and replaces only those bytes.
 BASELINE_IMAGE_TAG = "1.18.29@sha256:ecc3bf96ee55dad226d9cde50d79aaa8a1215c47860c0fcdc71570461bf438b8"
-CURRENT_IMAGE_TAG = "2.0.22@sha256:11f2b6c96d380867387fbee390c06cb47efffd9fdc37009b4cd40795b45dad19"
+CURRENT_IMAGE_TAG = "2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a"
 EMBEDDING_MODEL = "Xenova/nomic-embed-text-v1"
 PILOT_FULLNAME = "opencode-memory-pilot"
 PILOT_CLAIM = "opencode-memory-pilot-home"
@@ -294,6 +294,14 @@ class BaselineParity(unittest.TestCase):
                 handle.write(content)
 
     def _apply_approved_production_runtime_changes(self, baseline_chart):
+        config_path = os.path.join(baseline_chart, "files", "opencode.json")
+        with open(config_path, "rb") as handle:
+            config = handle.read()
+        default_agent = b'  "default_agent": "default",\n'
+        self.assertEqual(config.count(default_agent), 1)
+        config = config.replace(default_agent, default_agent + b'  "experimental": {"image_generate": false},\n')
+        with open(config_path, "wb") as handle:
+            handle.write(config)
         values_path = os.path.join(baseline_chart, "values.yaml")
         with open(values_path, "rb") as handle:
             content = handle.read()
@@ -1335,6 +1343,76 @@ class PilotRendering(unittest.TestCase):
     def test_no_production_content_in_pilot_render(self):
         for forbidden in ("opencode-kimi", "opencode-minimax", "opencode-openai-auth", "opencode-zai", "opencode-home", "opencode-artifacts", "agent-pipe", "grillmaster", "mechanic.md", "mcp-apify", "artifactsExistingClaim"):
             self.assertNotIn(forbidden, self.rendered, forbidden)
+
+
+class ImagePilotRendering(unittest.TestCase):
+    args = ["--set", "imagePilot.enabled=true"]
+    target = ["--namespace", "opencode-image-pilot"]
+
+    def run_pilot(self, extra=(), release="opencode-image-pilot"):
+        return subprocess.run(
+            ["helm", "template", release, CHART, *self.args, *self.target, *extra],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_render_isolated_workload(self):
+        proc = self.run_pilot()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        docs = [doc for doc in yaml.safe_load_all(proc.stdout) if doc is not None]
+        self.assertCountEqual([doc["kind"] for doc in docs], ["Deployment", "ConfigMap"])
+        for doc in docs:
+            self.assertEqual(doc["metadata"]["namespace"], "opencode-image-pilot")
+        deployment = by_kind(docs, "Deployment")
+        self.assertEqual(deployment["metadata"]["name"], "opencode-image-pilot")
+        pod = deployment["spec"]["template"]["spec"]
+        self.assertFalse(pod["automountServiceAccountToken"])
+        self.assertNotIn("initContainers", pod)
+        app, = pod["containers"]
+        self.assertEqual(app["image"], "ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a")
+        self.assertEqual(app["args"], ["serve", "--hostname", "127.0.0.1", "--port", "4096"])
+        self.assertEqual(
+            {item["name"]: item["valueFrom"]["secretKeyRef"] for item in app["env"] if "valueFrom" in item},
+            {
+                "OPENCODE_SERVER_PASSWORD": {"name": "opencode-image-pilot-server-auth", "key": "password"},
+                "OPENAI_IMAGES_API_KEY": {"name": "opencode-image-pilot-openai", "key": "OPENAI_IMAGES_API_KEY"},
+            },
+        )
+        config = by_kind(docs, "ConfigMap")
+        self.assertEqual(
+            pod["volumes"],
+            [
+                {"name": "home", "emptyDir": {}},
+                {"name": "config", "configMap": {"name": config["metadata"]["name"]}},
+                {"name": "artifacts", "emptyDir": {}},
+                {"name": "tmp", "emptyDir": {}},
+            ],
+        )
+        self.assertEqual(volume(pod, "artifacts")["emptyDir"], {})
+        self.assertIn({"name": "artifacts", "mountPath": "/artifacts"}, app["volumeMounts"])
+        runtime = json.loads(config["data"]["opencode.json"])
+        self.assertNotIn("mcp", runtime)
+        self.assertEqual(runtime["providers"]["openai-image-pilot-chat"]["models"]["gpt-5-mini"]["type"], "chat")
+        self.assertEqual(set(runtime["enabled_providers"]), {"openai-image-pilot-chat", "openai-images-direct"})
+        self.assertEqual(runtime["providers"]["openai-images-direct"]["package"], "@opencode/ai/providers/openai/images")
+        self.assertEqual(
+            [rule for rule in runtime["permissions"] if rule["action"] == "generate_image"],
+            [
+                {"action": "generate_image", "resource": "*", "effect": "deny"},
+                {"action": "generate_image", "resource": "openai-images-direct/gpt-image-2.6-flare", "effect": "ask"},
+            ],
+        )
+
+    def test_rejects_wrong_release_wrong_namespace_and_mixed_modes(self):
+        cases = [
+            (self.run_pilot(release="opencode"), "requires release name and namespace"),
+            (self.run_pilot(["--namespace", "opencode"]), "requires release name and namespace"),
+            (self.run_pilot(["--set", "memoryPilot.enabled=true"]), "cannot be enabled together"),
+        ]
+        for proc, reason in cases:
+            with self.subTest(reason=reason):
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn(reason, proc.stderr)
 
 
 class UnsafePilotValues(unittest.TestCase):

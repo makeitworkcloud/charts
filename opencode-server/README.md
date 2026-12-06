@@ -460,7 +460,7 @@ selection keys and extra Kimi agents. No blanket subagent copy
 or baseline rebase is permitted.
 
 The four production-runtime transforms remain the image tag `1.18.29` to the
-pinned `2.0.22`, `web` to `serve` args, single-replica `Recreate`, and
+pinned `2.4.5`, `web` to `serve` args, single-replica `Recreate`, and
 `OPENCODE_DB=opencode.db`; the independently pinned v1 pilot is unchanged.
 These production configuration changes alter the checksum and can replace the
 production pod after GitOps selection even with the pilot disabled. See
@@ -548,3 +548,30 @@ For named homes, the subset README, scope/authority/source-constraints records, 
 The knowledge repository owns seeds; this chart owns runtime instructions. New primaries require separate verified owner-governed seeds before release or selection and cannot borrow another agent's home. Private corpus content is never copied into this public chart or CI; public static CI cannot verify private seed facts. No new primary or seed is introduced by this change. Root AGENTS.md remains universal safety and repository routing, not KB lifecycle policy.
 
 Static CI checks protocol/scope wording, render parity, and archive packaging; it does not establish runtime behavior. The existing fresh-session matrix remains future validation work. Delivery remains staged: chart change, published OCI artifact, automatic GitOps pin PR, separate root/child reconciliation and health, then functional verification.
+
+## Image pilot (opt-in)
+
+`imagePilot.enabled=true` renders only a ConfigMap and Deployment for the
+experimental native image tool. It requires release name and namespace
+`opencode-image-pilot` and cannot be combined with the memory pilot. It
+uses stock OpenCode 2.4.5, pod-local disposable storage, and no production
+config, OAuth, MCP servers, PVCs, Service, or public route. Production
+storage and credential wiring are unchanged. Chart `0.5.15` also upgrades
+production to OpenCode `2.4.5` with native image generation disabled in
+its base configuration.
+
+Activation requires separate approval and cluster-owned Secrets in the pilot
+namespace: `opencode-image-pilot-server-auth` (`password`) and
+`opencode-image-pilot-openai` (`OPENAI_IMAGES_API_KEY`). The dedicated
+project key serves GPT-5 mini chat and GPT Image 2.6 Flare via separate
+provider IDs. Only the operator uses an authorized local port-forward;
+there is no Service, and the pod listener binds to loopback.
+
+Use synthetic inputs only. Approve each image job with **Allow once**;
+never select **Allow always**. This is a tool approval, not a billing cap
+or an API-wide authorization policy. Save each result to a new filename in
+`/artifacts` and use the native read preview. Check a server-staged original
+first, then a normal browser attachment. Pass only if the browser can edit the
+attached bytes, preview the result, edit it again without re-uploading, and
+preview both revisions after refresh. Stop on success or a reproduced blocker;
+do not retry automatically. Pod replacement discards the files and sessions.

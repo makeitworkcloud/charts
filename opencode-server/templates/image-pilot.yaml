@@ -1,0 +1,89 @@
+{{- if .Values.imagePilot.enabled -}}
+{{- if .Values.memoryPilot.enabled -}}
+{{- fail "imagePilot and memoryPilot cannot be enabled together" -}}
+{{- end -}}
+{{- if or (ne .Release.Namespace "opencode-image-pilot") (ne .Release.Name "opencode-image-pilot") -}}
+{{- fail "imagePilot requires release name and namespace opencode-image-pilot" -}}
+{{- end -}}
+{{- $config := .Files.Get "files/image-pilot/opencode.json" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencode-image-pilot-config
+  namespace: opencode-image-pilot
+data:
+  opencode.json: |-
+{{ $config | indent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencode-image-pilot
+  namespace: opencode-image-pilot
+  annotations:
+    ignore-check.kube-linter.io/unset-cpu-requirements: "single-node policy"
+    ignore-check.kube-linter.io/unset-memory-requirements: "single-node policy"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: opencode-image-pilot
+  template:
+    metadata:
+      labels:
+        app: opencode-image-pilot
+      annotations:
+        checksum/opencode-server-config: {{ $config | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: opencode
+          image: ghcr.io/anomalyco/opencode:2.4.5@sha256:43f16071bfdb76c734c30d9b93d56cbfd6702846f821ac28ada5d2dc386ba15a
+          args: [serve, --hostname, 127.0.0.1, --port, "4096"]
+          workingDir: /home/opencode
+          env:
+            - name: HOME
+              value: /home/opencode
+            - name: OPENCODE_SERVER_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: opencode-image-pilot-server-auth, key: password}
+            - name: OPENAI_IMAGES_API_KEY
+              valueFrom:
+                secretKeyRef: {name: opencode-image-pilot-openai, key: OPENAI_IMAGES_API_KEY}
+          ports:
+            - name: http
+              containerPort: 4096
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: home
+              mountPath: /home/opencode
+            - name: config
+              mountPath: /home/opencode/.config/opencode
+              readOnly: true
+            - name: artifacts
+              mountPath: /artifacts
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: home
+          emptyDir: {}
+        - name: config
+          configMap: {name: opencode-image-pilot-config}
+        - name: artifacts
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+{{- end }}

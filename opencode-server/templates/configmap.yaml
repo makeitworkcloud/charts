@@ -1,4 +1,4 @@
-{{- if not .Values.memoryPilot.enabled -}}
+{{- if not (or .Values.memoryPilot.enabled .Values.imagePilot.enabled) -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:

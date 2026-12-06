@@ -1,4 +1,4 @@
-{{- if .Values.memoryPilot.enabled -}}
+{{- if and .Values.memoryPilot.enabled (not .Values.imagePilot.enabled) -}}
 {{- if ne .Values.fullnameOverride "opencode-memory-pilot" -}}
 {{- fail "memoryPilot.enabled=true requires fullnameOverride exactly opencode-memory-pilot" -}}
 {{- end -}}

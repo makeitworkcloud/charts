@@ -1,4 +1,4 @@
-{{- if not .Values.memoryPilot.enabled -}}
+{{- if not (or .Values.memoryPilot.enabled .Values.imagePilot.enabled) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
