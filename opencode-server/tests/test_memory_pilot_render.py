@@ -375,10 +375,13 @@ class BaselineParity(unittest.TestCase):
         path = os.path.join(baseline_chart, "files", "agents", "glm.md")
         with open(path, "rb") as handle:
             content = handle.read()
-        old = b"variant: high\n"
-        self.assertEqual(content.count(old), 1, path)
+        old_description = b"currently configured at high reasoning effort"
+        self.assertEqual(content.count(old_description), 1, path)
+        content = content.replace(old_description, b"currently configured at maximum reasoning effort")
+        old_variant = b"variant: high\n"
+        self.assertEqual(content.count(old_variant), 1, path)
         with open(path, "wb") as handle:
-            handle.write(content.replace(old, b"variant: max\n"))
+            handle.write(content.replace(old_variant, b"variant: max\n"))
 
     def _apply_approved_libvirt_ownership_scope(self, baseline_chart):
         path = os.path.join(baseline_chart, LIBVIRT_RECOVERY_PATH)
