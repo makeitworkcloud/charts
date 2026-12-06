@@ -371,6 +371,15 @@ class BaselineParity(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(content.replace(old, new))
 
+    def _apply_approved_glm_max_effort(self, baseline_chart):
+        path = os.path.join(baseline_chart, "files", "agents", "glm.md")
+        with open(path, "rb") as handle:
+            content = handle.read()
+        old = b"variant: high\n"
+        self.assertEqual(content.count(old), 1, path)
+        with open(path, "wb") as handle:
+            handle.write(content.replace(old, b"variant: max\n"))
+
     def _apply_approved_libvirt_ownership_scope(self, baseline_chart):
         path = os.path.join(baseline_chart, LIBVIRT_RECOVERY_PATH)
         with open(path, "rb") as handle:
@@ -415,6 +424,7 @@ class BaselineParity(unittest.TestCase):
         self._apply_approved_sol_refresh(baseline_chart)
         self._apply_approved_minimax_refresh(baseline_chart)
         self._apply_approved_glm_refresh(baseline_chart)
+        self._apply_approved_glm_max_effort(baseline_chart)
         self._apply_approved_libvirt_ownership_scope(baseline_chart)
         self._apply_approved_new_agent_files(baseline_chart)
         self._apply_primary_runtime_policy(baseline_chart)
@@ -693,7 +703,9 @@ class AgentModelVariantContract(unittest.TestCase):
         "qa-engineer.md": ("openai/gpt-6-luna", "medium"),
     }
     OTHER_EXPECTED = {
-        "factory-pr-reviewer.md": ("zai-coding-plan/glm-5.4", "high"),
+        "factory-pr-reviewer.md": ("zai-coding-plan/glm-5.4", "max"),
+        "glm-flash.md": ("zai-coding-plan/glm-5.3-flash", "max"),
+        "glm.md": ("zai-coding-plan/glm-5.4", "max"),
     }
 
     def assert_header(self, text, expected):
