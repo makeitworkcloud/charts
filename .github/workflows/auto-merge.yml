@@ -1,0 +1,86 @@
+name: Enroll eligible pull requests in auto-merge
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: auto-merge-enrollment
+  cancel-in-progress: false
+
+jobs:
+  enroll:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.NATIVE_AUTO_MERGE_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REPOSITORIES: >-
+        .github,cflan,charts,images,kustomize-cluster,shared-workflows,
+        terraform-libvirt-domain,tfroot-aws,tfroot-cloudflare,tfroot-gcp,tfroot-github,www
+    steps:
+      - name: Create scoped GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: '4745727'
+          private-key: ${{ secrets.CHART_UPDATER_GITHUB_APP_PRIVATE_KEY }}
+          owner: makeitworkcloud
+          repositories: ${{ env.REPOSITORIES }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Request native auto-merge
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const query = `query($repo: String!, $after: String) {
+              repository(owner: "makeitworkcloud", name: $repo) {
+                pullRequests(states: OPEN, baseRefName: "main", first: 50, after: $after) {
+                  nodes {
+                    id number headRefOid isDraft isCrossRepository autoMergeRequest { enabledAt }
+                    mergeStateStatus viewerCanEnableAutoMerge
+                  }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }`;
+            const enable = `mutation($id: ID!, $head: GitObjectID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $head, mergeMethod: SQUASH}) {
+                pullRequest { autoMergeRequest { enabledAt } }
+              }
+            }`;
+            const preview = context.eventName === 'workflow_dispatch';
+            for (const repo of process.env.REPOSITORIES.split(',').map(name => name.trim())) {
+              let after = null;
+              try {
+                do {
+                  const { repository } = await github.graphql(query, { repo, after });
+                  const { nodes, pageInfo } = repository.pullRequests;
+                  for (const pr of nodes) {
+                    if (pr.isDraft || pr.isCrossRepository || pr.autoMergeRequest || pr.mergeStateStatus !== 'BLOCKED') continue;
+                    const label = `${repo}#${pr.number}`;
+                    if (!pr.viewerCanEnableAutoMerge) {
+                      core.warning(`${label}: GitHub does not allow this App to enroll the PR`);
+                      continue;
+                    }
+                    if (preview) {
+                      core.info(`${label}: would request auto-merge`);
+                      continue;
+                    }
+                    try {
+                      const { enablePullRequestAutoMerge } = await github.graphql(enable, { id: pr.id, head: pr.headRefOid });
+                      if (!enablePullRequestAutoMerge?.pullRequest?.autoMergeRequest) throw new Error('Enrollment not confirmed');
+                      core.info(`${label}: auto-merge enabled`);
+                    } catch {
+                      core.setFailed(`${label}: GitHub did not confirm auto-merge enrollment`);
+                    }
+                  }
+                  after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+                } while (after);
+              } catch {
+                core.setFailed(`${repo}: could not list open pull requests`);
+              }
+            }
