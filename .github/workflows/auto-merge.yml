@@ -1,8 +1,6 @@
 name: Enroll eligible pull requests in auto-merge
 
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -13,7 +11,6 @@ concurrency:
 
 jobs:
   enroll:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.NATIVE_AUTO_MERGE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -21,6 +18,8 @@ jobs:
         .github,cflan,charts,images,kustomize-cluster,shared-workflows,
         terraform-libvirt-domain,tfroot-aws,tfroot-cloudflare,tfroot-gcp,tfroot-github,www
     steps:
+      - name: Require the main branch
+        run: test "$GITHUB_REF" = refs/heads/main
       - name: Create scoped GitHub App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
