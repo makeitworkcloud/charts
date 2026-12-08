@@ -40,17 +40,28 @@ module.exports = async function reviewPullRequest({ github, context, core, numbe
     }
   }
 
+  const reviewTimeoutMs = 420000;
+  class ReviewProcessError extends Error {}
+
   function review(prompt) {
     return new Promise((resolve, reject) => {
+      let inputFailed = false;
       const child = execFile('opencode', [
         'run', '--server', 'http://opencode.opencode.svc:4096', '--agent', 'factory-pr-reviewer',
-      ], { cwd: '/', timeout: 420000, maxBuffer: 1024 * 1024,
+      ], { cwd: '/', timeout: reviewTimeoutMs, maxBuffer: 1024 * 1024,
         env: { PATH: process.env.PATH, HOME: process.env.HOME, PWD: '/', NO_COLOR: '1',
           OPENCODE_PASSWORD: process.env.OPENCODE_PASSWORD } }, (error, stdout) => {
-        if (error) reject(Error('OpenCode review did not complete'));
-        else resolve(stdout);
+        if (error?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
+          reject(new ReviewProcessError('OpenCode review exceeded its output limit.'));
+        } else if (error?.killed && error.signal === 'SIGTERM') {
+          reject(new ReviewProcessError(`OpenCode review timed out after ${reviewTimeoutMs / 1000} seconds.`));
+        } else if (error || inputFailed) {
+          reject(new ReviewProcessError('The OpenCode review process failed.'));
+        } else {
+          resolve(stdout);
+        }
       });
-      child.stdin.on('error', reject);
+      child.stdin.on('error', () => { inputFailed = true; });
       child.stdin.end(prompt);
     });
   }
@@ -108,7 +119,8 @@ module.exports = async function reviewPullRequest({ github, context, core, numbe
     details = [result.summary, ...result.findings.map(f =>
       (f.blocking ? 'Blocking' : 'Non-blocking') + ' — ' + f.location + '\n' +
       f.consequence + '\nRecommendation: ' + f.recommendation)].join('\n\n');
-  } catch {
+  } catch (error) {
+    if (error instanceof ReviewProcessError) details = error.message;
     core.warning(details);
   }
 
