@@ -1,4 +1,4 @@
-name: Enroll eligible pull requests in auto-merge
+name: Preview native auto-merge eligibility
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  enroll:
+  preview:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -30,7 +30,7 @@ jobs:
           repositories: ${{ env.REPOSITORIES }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Request native auto-merge
+      - name: Report auto-merge candidates
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -39,19 +39,13 @@ jobs:
               repository(owner: "makeitworkcloud", name: $repo) {
                 pullRequests(states: OPEN, baseRefName: "main", first: 50, after: $after) {
                   nodes {
-                    id number headRefOid isDraft isCrossRepository autoMergeRequest { enabledAt }
+                    number isDraft isCrossRepository autoMergeRequest { enabledAt }
                     mergeStateStatus viewerCanEnableAutoMerge
                   }
                   pageInfo { hasNextPage endCursor }
                 }
               }
             }`;
-            const enable = `mutation($id: ID!, $head: GitObjectID!) {
-              enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $head, mergeMethod: SQUASH}) {
-                pullRequest { autoMergeRequest { enabledAt } }
-              }
-            }`;
-            const preview = context.eventName === 'workflow_dispatch';
             for (const repo of process.env.REPOSITORIES.split(',').map(name => name.trim())) {
               let after = null;
               try {
@@ -65,17 +59,7 @@ jobs:
                       core.warning(`${label}: GitHub does not allow this App to enroll the PR`);
                       continue;
                     }
-                    if (preview) {
-                      core.info(`${label}: would request auto-merge`);
-                      continue;
-                    }
-                    try {
-                      const { enablePullRequestAutoMerge } = await github.graphql(enable, { id: pr.id, head: pr.headRefOid });
-                      if (!enablePullRequestAutoMerge?.pullRequest?.autoMergeRequest) throw new Error('Enrollment not confirmed');
-                      core.info(`${label}: auto-merge enabled`);
-                    } catch {
-                      core.setFailed(`${label}: GitHub did not confirm auto-merge enrollment`);
-                    }
+                    core.info(`${label}: would request auto-merge`);
                   }
                   after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
                 } while (after);
