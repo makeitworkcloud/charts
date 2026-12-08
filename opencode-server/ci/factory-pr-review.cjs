@@ -45,7 +45,8 @@ module.exports = async function reviewPullRequest({ github, context, core, numbe
 
   function review(prompt) {
     return new Promise((resolve, reject) => {
-      let inputFailed = false;
+      let completeInput;
+      const inputResult = new Promise(resolveInput => { completeInput = resolveInput; });
       const child = execFile('opencode', [
         'run', '--server', 'http://opencode.opencode.svc:4096', '--agent', 'factory-pr-reviewer',
       ], { cwd: '/', timeout: reviewTimeoutMs, maxBuffer: 1024 * 1024,
@@ -55,13 +56,18 @@ module.exports = async function reviewPullRequest({ github, context, core, numbe
           reject(new ReviewProcessError('OpenCode review exceeded its output limit.'));
         } else if (error?.killed && error.signal === 'SIGTERM') {
           reject(new ReviewProcessError(`OpenCode review timed out after ${reviewTimeoutMs / 1000} seconds.`));
-        } else if (error || inputFailed) {
+        } else if (error) {
           reject(new ReviewProcessError('The OpenCode review process failed.'));
         } else {
-          resolve(stdout);
+          inputResult.then(inputSucceeded => {
+            if (inputSucceeded) resolve(stdout);
+            else reject(new ReviewProcessError('The OpenCode review process failed.'));
+          });
         }
       });
-      child.stdin.on('error', () => { inputFailed = true; });
+      child.stdin.once('finish', () => completeInput(true));
+      child.stdin.once('error', () => completeInput(false));
+      child.stdin.once('close', () => completeInput(false));
       child.stdin.end(prompt);
     });
   }
