@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "openai/gpt-6.2-sol",
+  "model": "openai/gpt-6.3-astra",
   "default_agent": "default",
   "permissions": [
     {"action": "generate_image", "resource": "*", "effect": "deny"},

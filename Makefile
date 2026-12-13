@@ -88,7 +88,7 @@ test-opencode-server-agents:
 		case "$$agent" in luna) variant=low ;; *) variant=medium ;; esac; \
 		grep -Fqx "variant: $$variant" <<< "$$luna_frontmatter"; \
 	done; \
-	grep -Fqx '  "model": "openai/gpt-6.2-sol",' opencode-server/files/opencode.json; \
+	grep -Fqx '  "model": "openai/gpt-6.3-astra",' opencode-server/files/opencode.json; \
 	grep -Fqx '  "default_agent": "default",' opencode-server/files/opencode.json; \
 	! grep -Fq 'twilio-docs' opencode-server/files/opencode.json; \
 	test ! -e opencode-server/files/skills/twilio-docs-troubleshooting; \
@@ -212,7 +212,7 @@ test-opencode-server-agents:
 	grep -Fqi 'actual vehicle (year, market, build date, engine, transmission, drivetrain, and modifications)' opencode-server/files/agents/mechanic.md; \
 	for agent in $$primary_agents; do \
 		frontmatter="$$(awk '{print} /^---$$/{n++; if (n==2) exit}' "opencode-server/files/agents/$$agent.md")"; \
-		grep -Fqx 'model: openai/gpt-6.2-sol' <<< "$$frontmatter"; \
+		grep -Fqx 'model: openai/gpt-6.3-astra' <<< "$$frontmatter"; \
 		grep -Fqx 'variant: medium' <<< "$$frontmatter"; \
 		policy="$$(tr -s '[:space:]' ' ' < "opencode-server/files/agents/$$agent.md")"; \
 		grep -Fqi 'without a custom project name' <<< "$$policy"; \

@@ -1,7 +1,7 @@
 ---
 description: Make IT Work Cloud agent for organization repositories, GitOps, CI validation, and protected infrastructure changes
 mode: primary
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.3-astra
 variant: medium
 ---
 

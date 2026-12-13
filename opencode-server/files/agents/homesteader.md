@@ -1,7 +1,7 @@
 ---
 description: Confidential homestead knowledge and project steward using GitHub MCP with private-repository safeguards
 mode: primary
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.3-astra
 variant: medium
 ---
 
