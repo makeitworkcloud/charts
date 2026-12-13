@@ -454,8 +454,9 @@ and rejecting missing, wrong or duplicate selection keys. Prompt bodies and
 unrelated files remain protected; historical transforms, both pinned baselines
 and full parity checks are retained.
 
-The 0.5.10 parity transform updates only the root Sol default and the five
-historical Sol reviewer headers, plus the cloud reviewer’s model-name sentence.
+The model parity transform maps the historical global fallback to GPT-6.3
+Astra. It maps the five historical reviewer headers and the cloud reviewer’s
+model-name sentence to GPT-6.2 Sol.
 Primary headers are independently checked against the exact model matrix.
 
 The existing ten-primary runtime-policy transform remains explicit; a separate
