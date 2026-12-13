@@ -191,17 +191,15 @@ provenance and coverage evidence passes all checks. This is the exact recipe:
 
 ### Model and reasoning policy
 
-Chart 0.5.10 updates the global fallback, ten primaries, and five Sol-backed
-reviewers to [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
-without changing their reasoning variants or selecting Astra. Other provider
-pins, appVersion and API version remain unchanged.
+Chart 0.5.22 moves the global fallback and all ten primary agents to GPT-6.3
+Astra. Reasoning variants and subagent models are unchanged.
 
-The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
+The global model is `openai/gpt-6.3-astra`, and `default_agent` remains
 `default`. The configured OpenAI agent preferences are:
 
 | Agents | Model | Variant |
 | --- | --- | --- |
-| All ten primaries | `openai/gpt-6.2-sol` | `medium` |
+| All ten primaries | `openai/gpt-6.3-astra` | `medium` |
 | `terra` | `openai/gpt-6.1-terra` | `medium` |
 | `cloud-architect`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
 | `software-engineer`, `security-engineer` | `openai/gpt-6.2-sol` | `high` |

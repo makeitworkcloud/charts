@@ -21,17 +21,15 @@ The [factory PR reviewer](files/agents/factory-pr-reviewer.md) is a read-only, p
 
 A change to any packaged file is chart content and requires a new `Chart.yaml` version. See [Agent instruction architecture](docs/agent-instruction-architecture.md) for the primary-agent, subagent, and shared-instruction design. Chart 0.5.4 aligns the global model and all existing Sol agents on GPT-6.1 Sol, adds explicit agent reasoning variants, and corrects stale cloud-reviewer terminology. Chart 0.5.5 upgrades three Kimi model headers to K3.1 Pro while retaining the reduced-quota `kimi-256k` agent. Image/appVersion 2.0.22 and API version 2 remain unchanged; the consuming GitOps pin and its exact chart/API assertion must be updated separately after publication.
 
-Chart 0.5.10 updates the global fallback, ten primaries, and five Sol-backed
-reviewers to [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
-without changing their reasoning variants or selecting Astra. Other provider
-pins, appVersion and API version remain unchanged.
+Chart 0.5.22 moves the global fallback and all ten primary agents to GPT-6.3
+Astra. Reasoning variants and subagent models are unchanged.
 
-The global model is `openai/gpt-6.2-sol`, and `default_agent` remains
+The global model is `openai/gpt-6.3-astra`, and `default_agent` remains
 `default`. The configured OpenAI agent preferences are:
 
 | Agents | Model | Variant |
 | --- | --- | --- |
-| All ten primaries | `openai/gpt-6.2-sol` | `medium` |
+| All ten primaries | `openai/gpt-6.3-astra` | `medium` |
 | `terra` | `openai/gpt-6.1-terra` | `medium` |
 | `cloud-architect`, `devops-engineer` | `openai/gpt-6.2-sol` | `medium` |
 | `software-engineer`, `security-engineer` | `openai/gpt-6.2-sol` | `high` |

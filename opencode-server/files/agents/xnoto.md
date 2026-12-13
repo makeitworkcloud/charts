@@ -1,7 +1,7 @@
 ---
 description: xnoto agent for personal repositories, client configuration, releases, and workstation-bounded changes
 mode: primary
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.3-astra
 variant: medium
 ---
 
