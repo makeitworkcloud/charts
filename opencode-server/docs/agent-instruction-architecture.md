@@ -373,9 +373,9 @@ criteria in the task prompt.
 [`files/agents/deepseek.md`](../files/agents/deepseek.md) is mounted only
 when `deepseek.enabled` is true. It returns proposed patches, tests and
 findings, not commits or review sign-off. Before dispatch the primary must
-confirm the entire data scope is approved for direct DeepSeek. The read-only
-cache tool rules do not restrict repositories or paths. Supply excerpts
-instead of authorizing discovery if metadata or any results are out of scope.
+confirm the entire data scope is approved for direct DeepSeek. The worker has
+no tools. The parent retrieves and selects approved excerpts, omits secrets
+and unrelated metadata, and verifies the returned work against its sources.
 Keep provider failover separate; never use this worker as an automatic retry.
 
 [`files/agents/devops-engineer.md`](../files/agents/devops-engineer.md) defines

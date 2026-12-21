@@ -409,7 +409,8 @@ Enabling adds the native direct provider and, from chart 0.5.25, the
 [`deepseek` worker](files/agents/deepseek.md). This is not MiniMax-hosted
 Flash. Clusters already enabling the provider gain the worker on upgrade.
 Primaries may proactively delegate bounded engineering tasks only when the
-prompt, context and possible tool results are approved for direct DeepSeek.
+entire prompt and supplied context are approved for direct DeepSeek.
+The worker has no tools and returns drafts for the parent to verify and apply.
 If approval is unclear, keep the task on another approved route.
 
 The worker uses `deepseek/deepseek-flash#high`. Reserve an explicit

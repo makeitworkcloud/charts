@@ -1284,8 +1284,6 @@ class DeepSeekRendering(unittest.TestCase):
                 self.assertEqual(header["steps"], 8)
                 self.assertEqual(header["permissions"], [
                     {"action": "*", "resource": "*", "effect": "deny"},
-                    *[{"action": "codebase-memory_" + tool, "resource": "*", "effect": "allow"}
-                      for tool in ("list_projects", "index_status", "search_graph", "search_code", "get_code_snippet")],
                 ])
                 self.assertNotIn("deepseek", baseline["enabled_providers"])
                 self.assertNotIn("opencode-deepseek", json.dumps(by_kind(off, "Deployment")))
