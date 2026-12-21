@@ -271,32 +271,31 @@ representative bounded Luna, coordinated Sol, and conflicting-evidence review
 tasks for outcome quality and complete-task usage/latency before claiming an
 improvement. Static CI does not exercise these behavioral cases.
 
-### Kimi 3.1 model policy (0.5.5)
+### Kimi 3.1 model policy (0.5.23)
 
-Chart 0.5.5 changes only the model headers of three Kimi subagents:
+All four Kimi subagents use regular K3.1 Pro:
 
 | Agent | Model | Variant | Mode |
 | --- | --- | --- | --- |
 | `kimi` | `kimi-code-plan-cn/k3.1-pro` | `low` | `subagent` |
 | `docs-writer` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
 | `release-engineer` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
-| `kimi-256k` | `kimi-code-plan-cn/k3-256k` | `high` | `subagent` |
+| `kimi-256k` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
 
 The exact provider-qualified `kimi-code-plan-cn/k3.1-pro` ID and its
 `low`/`high` variants were validated against the OpenCode model catalog on
 2026-10-25. K3.1 uses always-on thinking; explicit `low` and `high` are
 required reasoning preferences, not a thinking-off setting. See the
 [official Kimi Code model documentation](https://www.kimi.com/code/docs/en/kimi-code/models.html).
-In 0.5.5 the existing `kimi-256k` agent remained byte-for-byte unchanged for its explicit
-reduced-quota K3 purpose; 0.5.6 changes only its source-routing instructions; no K3.1 256K successor is listed. Highspeed is not
-selected. The provider, endpoint, account, options, and Secret wiring are not
-changed. K3.1 Pro quota consumption relative to K3 is unverified; this change
-claims neither quota neutrality nor performance, savings, or free usage.
+Chart 0.5.23 replaces the retired K3 256K model but keeps the `kimi-256k`
+agent name for existing failover routes. The 256K limit is a task-sizing
+guideline, not a provider cap or a reduced-quota guarantee. The provider,
+endpoint, permissions and high reasoning preference are unchanged.
 Catalog validation is not inference, entitlement, or tool-call verification;
 those remain separate checks after an explicitly authorized rollout.
 
-The historical `32a6b91` baseline remains pinned. A separate exact three-file
-Kimi 3.1 header allowlist runs after the historical provider-id migration;
+The historical `32a6b91` baseline remains pinned. An exact four-file
+Kimi 3.1 header allowlist, including the bounded worker description, runs after the historical provider-id migration;
 each old block must occur exactly once. Source and render tests independently
 assert the four Kimi model/variant/mode selections and reject missing, duplicate,
 or wrong selections and extra Kimi agents. Full parity and archive tests retain

@@ -126,11 +126,10 @@ data.
 
 The historical 0.4.0 baseline commit `32a6b91` remains fixed. Its original
 seventeen model-header migrations and the Kimi provider-id migration are
-retained as historical transforms. A separate exact Kimi 3.1 header-only
-allowlist transform runs after provider migration and changes only `kimi.md`,
-`docs-writer.md`, and `release-engineer.md` to `kimi-code-plan-cn/k3.1-pro`,
-asserting each old model/variant/mode block exactly once; `kimi-256k.md` stays
-unchanged. An additional exact reasoning-policy
+retained as historical transforms. The Kimi 3.1 transform checks each old model/variant/mode
+block exactly once before migrating all four Kimi workers to K3.1 Pro.
+It also replaces the retired model's quota claim in the `kimi-256k` description.
+An additional exact reasoning-policy
 transform applies medium to the nine historical primaries; upgrades the six
 historical Sol subagents to GPT-6.1 Sol with the historical 0.5.4 variants; adds
 low/medium to Luna/QA; replaces only the cloud reviewer's stale Terra sentence;
