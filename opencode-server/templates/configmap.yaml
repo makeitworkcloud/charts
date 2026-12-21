@@ -27,7 +27,7 @@ data:
   AGENTS.md: |-
 {{ .Files.Get "files/AGENTS.md" | indent 4 }}
 {{- range $path, $_ := .Files.Glob "files/agents/*.md" }}
-{{- if or $.Values.ergo.enabled (ne $path "files/agents/ergo.md") }}
+{{- if and (or $.Values.ergo.enabled (ne $path "files/agents/ergo.md")) (or $.Values.deepseek.enabled (ne $path "files/agents/deepseek.md")) }}
   {{ base $path }}: |-
 {{ $.Files.Get $path | indent 4 }}
 {{- end }}

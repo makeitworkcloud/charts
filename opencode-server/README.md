@@ -405,11 +405,19 @@ KSOPS-managed `opencode-deepseek` Secret in the release namespace with the
 `DEEPSEEK_API_KEY` field. Never put the key in Helm values. A missing Secret
 or field prevents the enabled server from starting.
 
-Enabling adds OpenCode's native `deepseek` provider for manual selection on
-the shared server, not the MiniMax-hosted model. Confirm access and spend
-limits first: prompts and tool results may go to DeepSeek and incur direct
-API charges. No agent, default model, failover route or pilot changes.
-Verify the catalog after rollout; inference needs a separate authorized test.
+Enabling adds the native direct provider and, from chart 0.5.25, the
+[`deepseek` worker](files/agents/deepseek.md). This is not MiniMax-hosted
+Flash. Clusters already enabling the provider gain the worker on upgrade.
+Primaries may proactively delegate bounded engineering tasks only when the
+prompt, context and possible tool results are approved for direct DeepSeek.
+If approval is unclear, keep the task on another approved route.
+
+The worker uses `deepseek/deepseek-flash#high`. Reserve an explicit
+`deepseek/deepseek-flash#max` override for difficult tasks. The account
+owner monitors shared API spend; eight steps are not a billing cap.
+No default, mandatory reviewer, automatic failover or pilot changes.
+After rollout, check worker discovery in a fresh session. A catalog listing
+does not prove inference, effective effort or permission enforcement.
 To roll back, disable and reconcile before removing the Secret.
 
 ## Amazon Ergo provider
