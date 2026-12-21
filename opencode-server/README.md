@@ -398,6 +398,20 @@ After a separately authorized rollout, verify provider authentication and
 inference, permission rules, and MCP connectivity in a fresh session. Static
 chart CI proves none of these.
 
+## Direct DeepSeek provider
+
+`deepseek.enabled` defaults to `false`. Before enabling it, reconcile the
+KSOPS-managed `opencode-deepseek` Secret in the release namespace with the
+`DEEPSEEK_API_KEY` field. Never put the key in Helm values. A missing Secret
+or field prevents the enabled server from starting.
+
+Enabling adds OpenCode's native `deepseek` provider for manual selection on
+the shared server, not the MiniMax-hosted model. Confirm access and spend
+limits first: prompts and tool results may go to DeepSeek and incur direct
+API charges. No agent, default model, failover route or pilot changes.
+Verify the catalog after rollout; inference needs a separate authorized test.
+To roll back, disable and reconcile before removing the Secret.
+
 ## Amazon Ergo provider
 
 The production chart defaults to `ergo.enabled=true`. It requires the separately managed `opencode-ergo` Secret in the release namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; the chart does not create it, and the pod cannot start without it. Set `ergo.enabled=false` before installing or upgrading if the Secret is not provisioned or the deployment is not approved to send task data to Bedrock. The regular chat model and the isolated memory pilot are unchanged. The native SigV4 provider offers only `bedrock-ergo/us.amazon.ergo-1.0`, using `us-west-2` as the source region. The pod credential is shared by processes in the app container; IAM, not the model picker, limits access.
