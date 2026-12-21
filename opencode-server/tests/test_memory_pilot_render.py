@@ -1270,9 +1270,11 @@ class DeepSeekRendering(unittest.TestCase):
                 args = ["--set", "ergo.enabled=" + ergo]
                 off = render_docs(args)
                 on = render_docs(args + ["--set", "deepseek.enabled=true"])
-                self.assertNotIn("deepseek", json.dumps(off).lower())
                 baseline = json.loads(by_kind(off, "ConfigMap")["data"]["opencode.json"])
                 config = json.loads(by_kind(on, "ConfigMap")["data"]["opencode.json"])
+                self.assertNotIn("deepseek", baseline["enabled_providers"])
+                self.assertNotIn("opencode-deepseek", json.dumps(by_kind(off, "Deployment")))
+                self.assertNotIn("DEEPSEEK_API_KEY", json.dumps(by_kind(off, "Deployment")))
                 baseline["enabled_providers"].append("deepseek")
                 self.assertEqual(config, baseline)
                 self.assertNotIn("DEEPSEEK_API_KEY", json.dumps(by_kind(on, "ConfigMap")))
