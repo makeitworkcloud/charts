@@ -124,7 +124,7 @@ spec:
               - key: AGENTS.md
                 path: AGENTS.md
 {{- range $path, $_ := .Files.Glob "files/agents/*.md" }}
-{{- if or $.Values.ergo.enabled (ne $path "files/agents/ergo.md") }}
+{{- if and (or $.Values.ergo.enabled (ne $path "files/agents/ergo.md")) (or $.Values.deepseek.enabled (ne $path "files/agents/deepseek.md")) }}
               - key: {{ base $path }}
                 path: agents/{{ base $path }}
 {{- end }}

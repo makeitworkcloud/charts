@@ -370,6 +370,14 @@ repository tasks when it needs execution capacity. It does not change the
 primary must supply authority, scope, safety constraints, and completion
 criteria in the task prompt.
 
+[`files/agents/deepseek.md`](../files/agents/deepseek.md) is mounted only
+when `deepseek.enabled` is true. It returns proposed patches, tests and
+findings, not commits or review sign-off. Before dispatch the primary must
+confirm the entire data scope is approved for direct DeepSeek. The worker has
+no tools. The parent retrieves and selects approved excerpts, omits secrets
+and unrelated metadata, and verifies the returned work against its sources.
+Keep provider failover separate; never use this worker as an automatic retry.
+
 [`files/agents/devops-engineer.md`](../files/agents/devops-engineer.md) defines
 a parent-directed, read-only DevOps integration and delivery reviewer using
 `openai/gpt-6.2-sol` with the medium variant. It reviews supplied DESIGN

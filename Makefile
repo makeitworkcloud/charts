@@ -97,13 +97,13 @@ test-opencode-server-agents:
 	primary_agents='default makeitwork xnoto career teacher grillmaster homerepair homesteader lawnmowerman mechanic'; \
 	repository_workers='kimi kimi-256k'; \
 	all_agents="$$(find opencode-server/files/agents -maxdepth 1 -type f -name '*.md' -printf '%f\n' | sed 's/\.md$$//' | sort)"; \
-	expected_agents="$$(printf '%s\n' career cloud-architect default devops-engineer docs-writer ergo factory-pr-reviewer glm glm-flash grillmaster homerepair homesteader kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer security-engineer software-engineer teacher terra xnoto | sort)"; \
+	expected_agents="$$(printf '%s\n' career cloud-architect deepseek default devops-engineer docs-writer ergo factory-pr-reviewer glm glm-flash grillmaster homerepair homesteader kimi kimi-256k lawnmowerman luna makeitwork mechanic minimax qa-engineer recruiter-resume-reviewer release-engineer security-engineer software-engineer teacher terra xnoto | sort)"; \
 	test "$$all_agents" = "$$expected_agents"; \
 	for agent in $$all_agents; do \
 		source="opencode-server/files/agents/$$agent.md"; \
 		test -s "$$source"; \
 		case " $$primary_agents " in *" $$agent "*) grep -Fqx 'mode: primary' "$$source" ;; *) grep -Fqx 'mode: subagent' "$$source" ;; esac; \
-		if [ "$$agent" = ergo ]; then continue; fi; \
+		case "$$agent" in deepseek|ergo) continue ;; esac; \
 		grep -Fqx "  $$agent.md: |-" <<< "$$rendered"; \
 		grep -Fqx "              - key: $$agent.md" <<< "$$rendered"; \
 		grep -Fqx "                path: agents/$$agent.md" <<< "$$rendered"; \

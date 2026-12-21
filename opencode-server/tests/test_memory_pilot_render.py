@@ -536,7 +536,7 @@ class BaselineParity(unittest.TestCase):
             baseline_chart = self._extract_baseline(tmp)
             baseline_agents = os.path.join(baseline_chart, "files", "agents")
             current_agents = os.path.join(CHART_DIR, "files", "agents")
-            self.assertEqual(set(os.listdir(current_agents)), set(os.listdir(baseline_agents)) | {"ergo.md"})
+            self.assertEqual(set(os.listdir(current_agents)), set(os.listdir(baseline_agents)) | {"deepseek.md", "ergo.md"})
             self.assertEqual(len(PRIMARY_RUNTIME_POLICY_FILES), 10)
             expected = {"career.md", "default.md", "grillmaster.md", "homerepair.md", "homesteader.md", "lawnmowerman.md", "makeitwork.md", "mechanic.md", "teacher.md", "xnoto.md"}
             self.assertEqual(set(PRIMARY_RUNTIME_POLICY_FILES), expected)
@@ -1200,8 +1200,8 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(data["AGENTS.md"], chart_file("files", "AGENTS.md"))
         for path in agent_paths:
             key = os.path.basename(path)
-            if key == "ergo.md":
-                continue  # The enabled-only agent is checked by ErgoRendering.
+            if key in {"deepseek.md", "ergo.md"}:
+                continue
             expected_keys.add(key)
             self.assertEqual(data[key], chart_file("files", "agents", key), path)
         for path in skill_paths:
@@ -1264,14 +1264,27 @@ class DefaultRendering(unittest.TestCase):
 
 
 class DeepSeekRendering(unittest.TestCase):
-    def test_opt_in_only_adds_native_provider_and_server_secret(self):
+    def test_opt_in_adds_provider_worker_and_server_secret(self):
         for ergo in ("false", "true"):
             with self.subTest(ergo=ergo):
                 args = ["--set", "ergo.enabled=" + ergo]
                 off = render_docs(args)
                 on = render_docs(args + ["--set", "deepseek.enabled=true"])
-                baseline = json.loads(by_kind(off, "ConfigMap")["data"]["opencode.json"])
-                config = json.loads(by_kind(on, "ConfigMap")["data"]["opencode.json"])
+                old_data = by_kind(off, "ConfigMap")["data"].copy()
+                data = by_kind(on, "ConfigMap")["data"].copy()
+                baseline = json.loads(old_data.pop("opencode.json"))
+                config = json.loads(data.pop("opencode.json"))
+                self.assertNotIn("deepseek.md", old_data)
+                worker = data.pop("deepseek.md")
+                self.assertEqual(worker, chart_file("files", "agents", "deepseek.md"))
+                self.assertEqual(data, old_data)
+                header = yaml.safe_load(worker.split("---\n", 2)[1])
+                self.assertEqual(header["mode"], "subagent")
+                self.assertEqual(header["model"], "deepseek/deepseek-flash#high")
+                self.assertEqual(header["steps"], 8)
+                self.assertEqual(header["permissions"], [
+                    {"action": "*", "resource": "*", "effect": "deny"},
+                ])
                 self.assertNotIn("deepseek", baseline["enabled_providers"])
                 self.assertNotIn("opencode-deepseek", json.dumps(by_kind(off, "Deployment")))
                 self.assertNotIn("DEEPSEEK_API_KEY", json.dumps(by_kind(off, "Deployment")))
@@ -1286,6 +1299,9 @@ class DeepSeekRendering(unittest.TestCase):
                 env.remove({"name": "DEEPSEEK_API_KEY", "valueFrom": {
                     "secretKeyRef": {"name": "opencode-deepseek", "key": "DEEPSEEK_API_KEY"},
                 }})
+                item = {"key": "deepseek.md", "path": "agents/deepseek.md"}
+                self.assertNotIn(item, volume(old_pod, "config-source")["configMap"]["items"])
+                volume(pod, "config-source")["configMap"]["items"].remove(item)
                 self.assertEqual(pod, old_pod)
                 reloads = deployment["metadata"]["annotations"]["secret.reloader.stakater.com/reload"]
                 expected = ["opencode-ergo"] if ergo == "true" else []
