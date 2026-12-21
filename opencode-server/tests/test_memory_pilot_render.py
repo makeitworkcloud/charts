@@ -272,11 +272,18 @@ class BaselineParity(unittest.TestCase):
         agents_dir = os.path.join(baseline_chart, "files", "agents")
         changes = {
             "kimi.md": (b"mode: subagent\nmodel: kimi-code-plan-cn/k3\nvariant: low\n", b"mode: subagent\nmodel: kimi-code-plan-cn/k3.1-pro\nvariant: low\n"),
+            "kimi-256k.md": (b"mode: subagent\nmodel: kimi-code-plan-cn/k3-256k\nvariant: high\n", b"mode: subagent\nmodel: kimi-code-plan-cn/k3.1-pro\nvariant: high\n"),
             "docs-writer.md": (b"mode: subagent\nmodel: kimi-code-plan-cn/k3-256k\nvariant: high\n", b"mode: subagent\nmodel: kimi-code-plan-cn/k3.1-pro\nvariant: high\n"),
             "release-engineer.md": (b"mode: subagent\nmodel: kimi-code-plan-cn/k3-256k\nvariant: high\n", b"mode: subagent\nmodel: kimi-code-plan-cn/k3.1-pro\nvariant: high\n"),
         }
         for name, (old, new) in changes.items():
             self._replace_frontmatter_line(agents_dir, name, old, new)
+
+        self._replace_frontmatter_line(
+            agents_dir, "kimi-256k.md",
+            b"work that fits within 256K context and benefits from K3 behavior with reduced quota consumption",
+            b"work scoped to 256K tokens or less",
+        )
 
     def _apply_approved_cbm_worker_source_changes(self, baseline_chart):
         for name in ("kimi.md", "kimi-256k.md"):
@@ -809,7 +816,7 @@ class AgentModelVariantContract(unittest.TestCase):
 class KimiModelVariantContract(unittest.TestCase):
     EXPECTED = {
         "kimi.md": ("kimi-code-plan-cn/k3.1-pro", "low", "subagent"),
-        "kimi-256k.md": ("kimi-code-plan-cn/k3-256k", "high", "subagent"),
+        "kimi-256k.md": ("kimi-code-plan-cn/k3.1-pro", "high", "subagent"),
         "docs-writer.md": ("kimi-code-plan-cn/k3.1-pro", "high", "subagent"),
         "release-engineer.md": ("kimi-code-plan-cn/k3.1-pro", "high", "subagent"),
     }
@@ -1241,7 +1248,7 @@ class DefaultRendering(unittest.TestCase):
         self.assertNotIn("kimi-for-coding", json.dumps(cfg))
 
     def test_kimi_agent_headers_use_migrated_provider(self):
-        expected = {"kimi.md": ("kimi-code-plan-cn/k3.1-pro", "low"), "kimi-256k.md": ("kimi-code-plan-cn/k3-256k", "high"), "docs-writer.md": ("kimi-code-plan-cn/k3.1-pro", "high"), "release-engineer.md": ("kimi-code-plan-cn/k3.1-pro", "high")}
+        expected = {"kimi.md": ("kimi-code-plan-cn/k3.1-pro", "low"), "kimi-256k.md": ("kimi-code-plan-cn/k3.1-pro", "high"), "docs-writer.md": ("kimi-code-plan-cn/k3.1-pro", "high"), "release-engineer.md": ("kimi-code-plan-cn/k3.1-pro", "high")}
         for key, (model, variant) in expected.items():
             parts = self.config_map["data"][key].split("---\n", 2)
             self.assertEqual(len(parts), 3, key)
@@ -1481,7 +1488,8 @@ class ImagePilotRendering(unittest.TestCase):
         self.assertIn({"name": "artifacts", "mountPath": "/artifacts"}, app["volumeMounts"])
         runtime = json.loads(config["data"]["opencode.json"])
         self.assertNotIn("mcp", runtime)
-        self.assertEqual(runtime["providers"]["openai-image-pilot-chat"]["models"]["gpt-5-mini"]["type"], "chat")
+        self.assertEqual(runtime["model"], "openai-image-pilot-chat/gpt-6.1-terra")
+        self.assertEqual(runtime["providers"]["openai-image-pilot-chat"]["models"]["gpt-6.1-terra"]["type"], "chat")
         self.assertEqual(set(runtime["enabled_providers"]), {"openai-image-pilot-chat", "openai-images-direct"})
         self.assertEqual(runtime["providers"]["openai-images-direct"]["package"], "@opencode/ai/providers/openai/images")
         self.assertEqual(

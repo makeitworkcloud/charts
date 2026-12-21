@@ -134,27 +134,26 @@ synthetic input. Verify primary/default sessions still use their prior Sol
 selection. Configuration loads at startup, not hot reload. Roll back only
 through a separately confirmed GitOps pin to the prior published chart.
 
-### Kimi 3.1 model policy (0.5.5)
+### Kimi 3.1 model policy (0.5.23)
 
-Chart 0.5.5 changes only the model headers of three Kimi subagents:
+All four Kimi subagents use regular K3.1 Pro:
 
 | Agent | Model | Variant | Mode |
 | --- | --- | --- | --- |
 | `kimi` | `kimi-code-plan-cn/k3.1-pro` | `low` | `subagent` |
 | `docs-writer` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
 | `release-engineer` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
-| `kimi-256k` | `kimi-code-plan-cn/k3-256k` | `high` | `subagent` |
+| `kimi-256k` | `kimi-code-plan-cn/k3.1-pro` | `high` | `subagent` |
 
 The exact provider-qualified `kimi-code-plan-cn/k3.1-pro` ID and its
 `low`/`high` variants were validated against the OpenCode model catalog on
 2026-10-25. K3.1 uses always-on thinking; explicit `low` and `high` are
 required reasoning preferences, not a thinking-off setting. See the
 [official Kimi Code model documentation](https://www.kimi.com/code/docs/en/kimi-code/models.html).
-In 0.5.5 the existing `kimi-256k` agent remained byte-for-byte unchanged for its explicit
-reduced-quota K3 purpose; 0.5.6 changes only its source-routing instructions; no K3.1 256K successor is listed. Highspeed is not
-selected. The provider, endpoint, account, options, and Secret wiring are not
-changed. K3.1 Pro quota consumption relative to K3 is unverified; this change
-claims neither quota neutrality nor performance, savings, or free usage.
+Chart 0.5.23 replaces the retired K3 256K model but keeps the `kimi-256k`
+agent name for existing failover routes. The 256K limit is a task-sizing
+guideline, not a provider cap or a reduced-quota guarantee. The provider,
+endpoint, permissions and high reasoning preference are unchanged.
 Catalog validation is not inference, entitlement, or tool-call verification;
 those remain separate checks after an explicitly authorized rollout.
 
@@ -431,11 +430,10 @@ not activate, migrate, or repair the disabled pilot experiment.
 
 The historical 0.4.0 baseline commit `32a6b91` remains fixed. Its original
 seventeen model-header migrations and the Kimi provider-id migration are
-retained as historical transforms. A separate exact Kimi 3.1 header-only
-allowlist transform runs after provider migration and changes only `kimi.md`,
-`docs-writer.md`, and `release-engineer.md` to `kimi-code-plan-cn/k3.1-pro`,
-asserting each old model/variant/mode block exactly once; `kimi-256k.md` stays
-unchanged by that header transform. A subsequent exact two-worker source-routing transform applies only the 0.5.6 schema and full-source paragraphs to `kimi.md` and `kimi-256k.md`, asserting each old paragraph exactly once. An additional exact reasoning-policy
+retained as historical transforms. The Kimi 3.1 transform checks each old model/variant/mode
+block exactly once before migrating all four Kimi workers to K3.1 Pro.
+It also replaces the retired model's quota claim in the `kimi-256k` description.
+A subsequent exact two-worker source-routing transform applies only the 0.5.6 schema and full-source paragraphs to `kimi.md` and `kimi-256k.md`, asserting each old paragraph exactly once. An additional exact reasoning-policy
 transform applies medium to the nine historical primaries; upgrades the six
 historical Sol subagents to GPT-6.1 Sol with the historical 0.5.4 variants; adds
 low/medium to Luna/QA; replaces only the cloud reviewer's stale Terra sentence;
@@ -573,7 +571,7 @@ its base configuration.
 Activation requires separate approval and cluster-owned Secrets in the pilot
 namespace: `opencode-image-pilot-server-auth` (`password`) and
 `opencode-image-pilot-openai` (`OPENAI_IMAGES_API_KEY`). The dedicated
-project key serves GPT-5 mini chat and GPT Image 2.6 Flare via separate
+project key serves GPT-6.1 Terra chat and GPT Image 2.6 Flare via separate
 provider IDs. Only the operator uses an authorized local port-forward;
 there is no Service, and the pod listener binds to loopback.
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "openai-image-pilot-chat/gpt-5-mini",
+  "model": "openai-image-pilot-chat/gpt-6.1-terra",
   "enabled_providers": [
     "openai-image-pilot-chat",
     "openai-images-direct"
@@ -13,7 +13,7 @@
         "apiKey": "{env:OPENAI_IMAGES_API_KEY}"
       },
       "models": {
-        "gpt-5-mini": {
+        "gpt-6.1-terra": {
           "type": "chat",
           "capabilities": {
             "input": [
