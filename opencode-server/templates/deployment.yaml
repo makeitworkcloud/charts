@@ -7,8 +7,9 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
     ignore-check.kube-linter.io/unset-cpu-requirements: "single-node policy"
     ignore-check.kube-linter.io/unset-memory-requirements: "single-node policy"
-{{- if .Values.ergo.enabled }}
-    secret.reloader.stakater.com/reload: "opencode-ergo"
+{{- $reload := list (ternary "opencode-ergo" "" .Values.ergo.enabled) (ternary "opencode-deepseek" "" .Values.deepseek.enabled) | compact }}
+{{- if $reload }}
+    secret.reloader.stakater.com/reload: {{ join "," $reload | quote }}
 {{- end }}
 spec:
   replicas: 1
@@ -66,6 +67,11 @@ spec:
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef: {name: opencode-ergo, key: AWS_SECRET_ACCESS_KEY}
+{{- end }}
+{{- if .Values.deepseek.enabled }}
+            - name: DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef: {name: opencode-deepseek, key: DEEPSEEK_API_KEY}
 {{- end }}
             - name: KIMI_API_KEY
               valueFrom:

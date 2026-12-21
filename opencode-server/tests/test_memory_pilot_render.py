@@ -1263,6 +1263,35 @@ class DefaultRendering(unittest.TestCase):
         self.assertEqual(kimi, {"name": "opencode-kimi", "key": "KIMI_API_KEY"})
 
 
+class DeepSeekRendering(unittest.TestCase):
+    def test_opt_in_only_adds_native_provider_and_server_secret(self):
+        for ergo in ("false", "true"):
+            with self.subTest(ergo=ergo):
+                args = ["--set", "ergo.enabled=" + ergo]
+                off = render_docs(args)
+                on = render_docs(args + ["--set", "deepseek.enabled=true"])
+                baseline = json.loads(by_kind(off, "ConfigMap")["data"]["opencode.json"])
+                config = json.loads(by_kind(on, "ConfigMap")["data"]["opencode.json"])
+                self.assertNotIn("deepseek", baseline["enabled_providers"])
+                self.assertNotIn("opencode-deepseek", json.dumps(by_kind(off, "Deployment")))
+                self.assertNotIn("DEEPSEEK_API_KEY", json.dumps(by_kind(off, "Deployment")))
+                baseline["enabled_providers"].append("deepseek")
+                self.assertEqual(config, baseline)
+                self.assertNotIn("DEEPSEEK_API_KEY", json.dumps(by_kind(on, "ConfigMap")))
+
+                deployment = by_kind(on, "Deployment")
+                pod = deployment["spec"]["template"]["spec"]
+                old_pod = by_kind(off, "Deployment")["spec"]["template"]["spec"]
+                env = container(pod, "opencode")["env"]
+                env.remove({"name": "DEEPSEEK_API_KEY", "valueFrom": {
+                    "secretKeyRef": {"name": "opencode-deepseek", "key": "DEEPSEEK_API_KEY"},
+                }})
+                self.assertEqual(pod, old_pod)
+                reloads = deployment["metadata"]["annotations"]["secret.reloader.stakater.com/reload"]
+                expected = ["opencode-ergo"] if ergo == "true" else []
+                self.assertEqual(reloads.split(","), expected + ["opencode-deepseek"])
+
+
 class ErgoRendering(unittest.TestCase):
     def test_default_adds_only_ergo_agent_and_keeps_terra(self):
         disabled = render_docs(["--set", "ergo.enabled=false"])
@@ -1323,6 +1352,9 @@ class PilotRendering(unittest.TestCase):
         cls.config_map = by_kind(cls.docs, "ConfigMap")
         cls.deployment = by_kind(cls.docs, "Deployment")
         cls.spec = cls.deployment["spec"]["template"]["spec"]
+
+    def test_deepseek_opt_in_does_not_change_memory_pilot(self):
+        self.assertEqual(render(PILOT_ARGS + ["--set", "deepseek.enabled=true"]), self.rendered)
 
     def test_renders_exactly_pilot_configmap_and_deployment(self):
         self.assertEqual(sorted(doc["kind"] for doc in self.docs), ["ConfigMap", "Deployment"])
@@ -1454,6 +1486,9 @@ class ImagePilotRendering(unittest.TestCase):
 
     def test_render_isolated_workload(self):
         proc = self.run_pilot()
+        opt_in = self.run_pilot(["--set", "deepseek.enabled=true"])
+        self.assertEqual(opt_in.returncode, 0, opt_in.stderr)
+        self.assertEqual(opt_in.stdout, proc.stdout)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         docs = [doc for doc in yaml.safe_load_all(proc.stdout) if doc is not None]
         self.assertCountEqual([doc["kind"] for doc in docs], ["Deployment", "ConfigMap"])
