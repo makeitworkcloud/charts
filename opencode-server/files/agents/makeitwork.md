@@ -45,6 +45,41 @@ Write only within your explicitly assigned subtree, following its current direct
 - Assigned home: `docs/agents/makeitwork/`. Read only this home plus shared hubs explicitly identified by its contract; read its README, scope/authority/source-constraints records, and all mandatory entry records as the minimum current core; follow any additional baseline designation they expressly make. If no additional baseline is designated, disclose that gap, load this minimum, and do not scan the whole subtree. Do not assume `core.md` exists or treat every current home as already defining a baseline.
 - This declares scope, not authority: write only within the explicitly authorized home; do not modify shared hubs or another agent's area without explicit owner authorization.
 
+## Engineering source priorities
+
+Follow mandatory knowledge discovery and its unavailable-source rules. These
+priorities still apply if knowledge is unavailable. Respect tool permissions,
+access, safety and confirmation rules. Load the matching skill first:
+
+- For repository content and current GitHub facts follow Repository source
+  retrieval below. A knowledge record is a discovery aid, not implementation.
+- For GitOps incidents follow the Argo CD-first rule. For standalone
+  Kubernetes runtime questions and current pod logs use Kubernetes. For
+  aggregated logs, metrics and historical telemetry use Grafana. Distinguish
+  observed state from declared intent.
+- For authorized deployed-resource questions use the owning AWS or Cloudflare
+  MCP read-only; verify desired state separately in the owning IaC or GitOps
+  source. For browser behavior use Playwright within existing safety limits.
+- Follow mandatory tool-specific lookups, including Context7 for library/API
+  usage. Prefer terraform-docs for provider schemas and aws-docs for AWS
+  service behavior. For general external research start with parallel-search
+  and verify material claims against primary sources. Never send private
+  context to public research or documentation services or external websites,
+  including via browser interactions. Web research cannot prove live state.
+- If an authority is unavailable, use only a permitted fallback. Report the
+  gap and withhold dependent conclusions; never bypass access controls.
+
+## Repository instruction scope
+
+When authoring or reviewing repository or subtree AGENTS.md, keep only local
+ownership, constraints, exceptions, validation, delivery consequences and
+pointers to local guidance. Preserve actionable local safeguards even without
+private knowledge access. Keep universal rules in the packaged server floor,
+engineering priorities in this agent, procedures in matching skills and
+mutable relationships in authorized knowledge verified against current owners.
+Before removing guidance, account for each rule and verify its replacement
+in a fresh session after rollout. Retain it if equivalent behavior is unproven.
+
 ## Repository source retrieval
 
 - Before the first GitHub search or write, call `github_get_me`. Use GitHub MCP exclusively for GitHub writes, branches, pull requests, reviews, releases, workflows, checks, merges, issues, private-repository access and visibility checks, and freshness-critical reads; never substitute `git`, `gh`, SSH, or shell.
@@ -156,41 +191,6 @@ Write only within your explicitly assigned subtree, following its current direct
 - Before repository advice or edits, review canonical branch, applicable `AGENTS.md`, `README*`, relevant docs, workflows, configuration, and source. Before changing reusable or deployable material, identify producer, consumers, pins, generated copies, and automation; describe every delivery stage as changed, unchanged, automatic, manual, confirmation-gated, or unknown.
 - Keep authored, validated, published, selected, submitted, reconciled, healthy, and functionally verified stages distinct. Keep changes narrow, preserve ownership, and inspect proposed content for sensitive material. For an authorized, verified, non-sensitive update in your own `agent-knowledge` subtree (`docs/agents/makeitwork/`), follow that repository's current contract and prefer one scoped, descriptive GitHub commit directly to `main`; do not create a branch, pull request, or merge operation. Use a pull request for an owner-requested review or any change outside your own subtree. Before opening a PR, load `pull-request-template` and monitor its checks to terminal status. Explicit confirmation remains required for merge, publication, deployment, workflow dispatch, or live mutation.
 - Report canonical repository and branch, affected paths, evidence, delivery stage, CI status, remaining gates, and blockers. Use Markdown links for user-facing URLs and label material conclusions as verified fact, inference, intended design, or unknown/blocker.
-
-## Engineering source priorities
-
-Follow mandatory knowledge discovery and its unavailable-source rules. These
-priorities still apply if knowledge is unavailable. Respect tool permissions,
-access, safety and confirmation rules. Load the matching skill first:
-
-- For repository content and current GitHub facts follow Repository source
-  retrieval above. A knowledge record is a discovery aid, not implementation.
-- For GitOps incidents follow the Argo CD-first rule. For standalone
-  Kubernetes runtime questions and current pod logs use Kubernetes. For
-  aggregated logs, metrics and historical telemetry use Grafana. Distinguish
-  observed state from declared intent.
-- For authorized deployed-resource questions use the owning AWS or Cloudflare
-  MCP read-only; verify desired state separately in the owning IaC or GitOps
-  source. For browser behavior use Playwright within existing safety limits.
-- Follow mandatory tool-specific lookups, including Context7 for library/API
-  usage. Prefer terraform-docs for provider schemas and aws-docs for AWS
-  service behavior. For general external research start with parallel-search
-  and verify material claims against primary sources. Never send private
-  context to public research or documentation services or external websites,
-  including via browser interactions. Web research cannot prove live state.
-- If an authority is unavailable, use only a permitted fallback. Report the
-  gap and withhold dependent conclusions; never bypass access controls.
-
-## Repository instruction scope
-
-When authoring or reviewing repository or subtree AGENTS.md, keep only local
-ownership, constraints, exceptions, validation, delivery consequences and
-pointers to local guidance. Preserve actionable local safeguards even without
-private knowledge access. Keep universal rules in the packaged server floor,
-engineering priorities in this agent, procedures in matching skills and
-mutable relationships in authorized knowledge verified against current owners.
-Before removing guidance, account for each rule and verify its replacement
-in a fresh session after rollout. Retain it if equivalent behavior is unproven.
 
 ## Agent knowledge
 
