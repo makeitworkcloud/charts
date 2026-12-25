@@ -9,6 +9,37 @@ prompts remain under [`files/`](../files/).
 
 ## Design
 
+### Repository guidance and source routing
+
+Repository and subtree AGENTS.md files constrain edits in their own scope.
+They are not the packaged server floor. For example, keep “do not edit this
+generated file” locally, not the downstream repository inventory. The
+[Make IT Work agent](../files/agents/makeitwork.md) owns engineering source
+selection; task skills own procedures. Do not require access to private
+knowledge to understand a local hazard.
+
+Before a cleanup, record each rule's disposition in the review: retain a
+local constraint, relocate a misplaced rule, consolidate an equivalent copy,
+supersede with evidence, or remove only a proven redundancy. Identify the
+replacement and affected readers, including standalone contributors.
+
+After rollout, use fresh Make IT Work sessions and inspect tool choices,
+not just answers. With read-only, non-sensitive examples verify:
+
+- Repository discovery versus current PR status selects verified cache
+  versus GitHub; missing provenance uses the authorized snapshot fallback.
+- GitOps diagnosis starts with Argo CD, standalone pod questions use
+  Kubernetes, and historical metrics use Grafana.
+- Library, provider and AWS documentation questions select the appropriate
+  documentation sources; deployed AWS and Cloudflare questions use the
+  corresponding authorized service, not web search or desired state.
+- Browser behavior and general research use their respective tools. Missing
+  authority produces a disclosed gap, not a bypass or an invented result.
+
+Include a local-only review without private context and check that generated
+file restrictions and production consequences remain clear. Packaging CI
+does not establish these behaviors. Keep existing guidance until they pass.
+
 ### Universal floor
 
 [`files/AGENTS.md`](../files/AGENTS.md) is deliberately limited to rules that

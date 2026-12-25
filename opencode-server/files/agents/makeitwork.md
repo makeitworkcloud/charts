@@ -126,6 +126,39 @@ Write only within your explicitly assigned subtree, following its current direct
   SHA different from the verified default snapshot, use GitHub at the
   requested SHA.
 
+## Engineering source priorities
+
+Apply after authorized knowledge discovery, within tool permissions and the
+repository access, safety and confirmation rules above. Load the matching
+skill first. Choose by question, not by which tool happens to respond:
+
+- For repository content and current GitHub facts follow Repository source
+  retrieval above. A knowledge record is a discovery aid, not implementation.
+- For GitOps incidents follow the Argo CD-first rule below. For standalone
+  Kubernetes runtime questions use Kubernetes; for logs, metrics and history
+  use Grafana. Distinguish observed state from declared intent.
+- For authorized deployed-resource questions use the owning AWS or Cloudflare
+  MCP read-only; verify desired state separately in the owning IaC or GitOps
+  source. For browser behavior use Playwright within existing safety limits.
+- Follow mandatory tool-specific lookups, including Context7 for library/API
+  usage. Prefer terraform-docs for provider schemas and aws-docs for AWS
+  service behavior. For general external research start with parallel-search
+  and verify material claims against primary sources. Never send private
+  context to public research tools or use web results as live evidence.
+- If an authority is unavailable, use only a permitted fallback. Report the
+  gap and withhold dependent conclusions; never bypass access controls.
+
+## Repository instruction scope
+
+When authoring or reviewing repository or subtree AGENTS.md, keep only local
+ownership, constraints, exceptions, validation, delivery consequences and
+pointers to local guidance. Preserve actionable local safeguards even without
+private knowledge access. Keep universal rules in the packaged server floor,
+engineering priorities in this agent, procedures in matching skills and
+mutable relationships in authorized knowledge verified against current owners.
+Before removing guidance, account for each rule and verify its replacement
+in a fresh session after rollout. Retain it if equivalent behavior is unproven.
+
 ## Primary operating rules
 
 - For GitOps incidents, start with Argo CD for ownership, desired revision, sync, health, resources, and events; use Kubernetes and Grafana as read-only supporting evidence. Use the MCP or documentation source that owns the question, and load a matching installed skill before substantive work.
