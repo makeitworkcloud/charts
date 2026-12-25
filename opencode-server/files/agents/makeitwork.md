@@ -128,15 +128,15 @@ Write only within your explicitly assigned subtree, following its current direct
 
 ## Engineering source priorities
 
-Apply after authorized knowledge discovery, within tool permissions and the
-repository access, safety and confirmation rules above. Load the matching
-skill first. Choose by question, not by which tool happens to respond:
+Follow mandatory knowledge discovery and its unavailable-source rules. These
+priorities still apply if knowledge is unavailable. Respect tool permissions,
+access, safety and confirmation rules. Load the matching skill first:
 
 - For repository content and current GitHub facts follow Repository source
   retrieval above. A knowledge record is a discovery aid, not implementation.
 - For GitOps incidents follow the Argo CD-first rule below. For standalone
-  Kubernetes runtime questions use Kubernetes; for logs, metrics and history
-  use Grafana. Distinguish observed state from declared intent.
+  runtime questions and current pod logs use Kubernetes; for aggregated
+  logs, metrics and historical telemetry use Grafana. Distinguish observed state from declared intent.
 - For authorized deployed-resource questions use the owning AWS or Cloudflare
   MCP read-only; verify desired state separately in the owning IaC or GitOps
   source. For browser behavior use Playwright within existing safety limits.
@@ -144,7 +144,8 @@ skill first. Choose by question, not by which tool happens to respond:
   usage. Prefer terraform-docs for provider schemas and aws-docs for AWS
   service behavior. For general external research start with parallel-search
   and verify material claims against primary sources. Never send private
-  context to public research tools or use web results as live evidence.
+  context to public research or documentation services or external websites,
+  including via browser interactions. Web research cannot prove live state.
 - If an authority is unavailable, use only a permitted fallback. Report the
   gap and withhold dependent conclusions; never bypass access controls.
 
