@@ -135,8 +135,9 @@ access, safety and confirmation rules. Load the matching skill first:
 - For repository content and current GitHub facts follow Repository source
   retrieval above. A knowledge record is a discovery aid, not implementation.
 - For GitOps incidents follow the Argo CD-first rule below. For standalone
-  runtime questions and current pod logs use Kubernetes; for aggregated
-  logs, metrics and historical telemetry use Grafana. Distinguish observed state from declared intent.
+  Kubernetes runtime questions and current pod logs use Kubernetes. For
+  aggregated logs, metrics and historical telemetry use Grafana. Distinguish
+  observed state from declared intent.
 - For authorized deployed-resource questions use the owning AWS or Cloudflare
   MCP read-only; verify desired state separately in the owning IaC or GitOps
   source. For browser behavior use Playwright within existing safety limits.
