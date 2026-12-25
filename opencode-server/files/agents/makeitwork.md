@@ -165,7 +165,7 @@ access, safety and confirmation rules. Load the matching skill first:
 
 - For repository content and current GitHub facts follow Repository source
   retrieval above. A knowledge record is a discovery aid, not implementation.
-- For GitOps incidents follow the Argo CD-first rule below. For standalone
+- For GitOps incidents follow the Argo CD-first rule. For standalone
   Kubernetes runtime questions and current pod logs use Kubernetes. For
   aggregated logs, metrics and historical telemetry use Grafana. Distinguish
   observed state from declared intent.
